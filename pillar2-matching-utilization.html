@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pillar 2 — Capacity & Delivery Engine</title>
+<style>
+  :root {
+    --brand: #1A4E8A;
+    --brand-light: #4A90D9;
+    --accent: #F4A261;
+    --accent2: #E63946;
+    --success: #2D6A4F;
+    --success-light: #52B788;
+    --warn: #F4A261;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --text: #1B1F23;
+    --muted: #6B7A8D;
+    --border: #D5E0EE;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--brand);
+    color: white;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header .badge { background: var(--brand-light); color: white; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+  header h1 { font-size: 20px; font-weight: 700; margin: 4px 0 2px; }
+  header p { font-size: 13px; opacity: 0.8; }
+
+  .page { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 28px 36px; }
+
+  .col { display: flex; flex-direction: column; gap: 20px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header .icon { font-size: 20px; }
+  .card-header h2 { font-size: 14px; font-weight: 700; }
+  .card-header .subtitle { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .card-body { padding: 20px; }
+
+  /* Utilization tracker */
+  .client-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .client-row:last-child { border-bottom: none; }
+  .client-info { flex: 1; min-width: 0; }
+  .client-name { font-size: 13px; font-weight: 600; }
+  .client-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .hours-bar-wrap { width: 120px; }
+  .hours-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .hours-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .hours-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+  .status-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .chip-ok { background: #D4EDDA; color: var(--success); }
+  .chip-warn { background: #FFF3CD; color: #856404; }
+  .chip-alert { background: #F8D7DA; color: var(--accent2); }
+
+  .alert-banner {
+    background: #FFF3CD;
+    border: 1px solid #FFD700;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .alert-banner.red { background: #F8D7DA; border-color: #F5C6CB; }
+  .alert-banner .alert-icon { font-size: 20px; flex-shrink: 0; }
+  .alert-banner .alert-text { font-size: 13px; line-height: 1.5; }
+  .alert-banner .alert-text strong { font-weight: 700; }
+  .alert-banner .alert-action {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .btn-sm {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--brand); color: white; }
+  .btn-primary:hover { background: #163D6E; }
+  .btn-outline { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
+
+  /* Staff availability matcher */
+  .staff-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .staff-card:last-child { border-bottom: none; }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .staff-info { flex: 1; }
+  .staff-name { font-size: 13px; font-weight: 600; }
+  .staff-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .staff-avail { font-size: 11px; margin-top: 4px; }
+  .avail-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .dot-green { background: var(--success-light); }
+  .dot-yellow { background: var(--warn); }
+  .match-btn {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: var(--brand-light);
+    color: white;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+
+  /* Zapier flow */
+  .flow-step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-trigger { background: #FFF3CD; color: #856404; border: 1.5px solid #FFD700; }
+  .step-action { background: #D4EDDA; color: var(--success); border: 1.5px solid var(--success-light); }
+  .step-filter { background: #E8F0FE; color: var(--brand); border: 1.5px solid var(--brand-light); }
+  .step-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .step-content p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .step-content code {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: monospace;
+  }
+  .step-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+  .tag-trigger { background: #FFF3CD; color: #856404; }
+  .tag-action { background: #D4EDDA; color: var(--success); }
+  .tag-filter { background: #E8F0FE; color: var(--brand); }
+  .tag-delay { background: #F3E8FF; color: #6B21A8; }
+
+  /* SMS template */
+  .sms-bubble {
+    background: var(--brand);
+    color: white;
+    border-radius: 18px 18px 18px 4px;
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 85%;
+    margin: 12px 0;
+  }
+  .sms-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+  /* Matching logic */
+  .matching-rule {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .matching-rule:last-child { border-bottom: none; }
+  .rule-priority {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rule-content h4 { font-size: 13px; font-weight: 600; }
+  .rule-content p { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+
+  .metrics-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .metric-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .metric-box .metric-val { font-size: 24px; font-weight: 800; }
+  .metric-box .metric-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .metric-box.warn .metric-val { color: #856404; }
+  .metric-box.alert .metric-val { color: var(--accent2); }
+  .metric-box.ok .metric-val { color: var(--success); }
+
+  .full-span { grid-column: 1 / -1; }
+
+  .sms-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+  select, input[type="text"], input[type="number"] {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    background: white;
+    width: 100%;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--brand-light); }
+
+  .form-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+  .form-row .form-group { flex: 1; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+
+  .copy-btn {
+    font-size: 12px; color: var(--muted); cursor: pointer; background: none;
+    border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px;
+  }
+  .copy-btn:hover { color: var(--brand); border-color: var(--brand-light); }
+
+  .section-full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <span class="badge">Pillar 2</span>
+      <h1>Capacity & Delivery Engine</h1>
+    </div>
+    <p>AI Matching & Utilization Playbook — flag unfulfilled hours, match available staff, trigger SMS alerts.</p>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- LEFT COLUMN -->
+  <div class="col">
+
+    <!-- Utilization Dashboard -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📊</span>
+        <div>
+          <h2>Utilization Dashboard</h2>
+          <div class="subtitle">Live hour fulfillment by client — week of Jun 22</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="metrics-row">
+          <div class="metric-box ok">
+            <div class="metric-val">87%</div>
+            <div class="metric-label">Avg Utilization</div>
+          </div>
+          <div class="metric-box warn">
+            <div class="metric-val">3</div>
+            <div class="metric-label">Clients at Risk</div>
+          </div>
+          <div class="metric-box alert">
+            <div class="metric-val">14</div>
+            <div class="metric-label">Hours Unfilled</div>
+          </div>
+        </div>
+
+        <div class="alert-banner red">
+          <span class="alert-icon">🚨</span>
+          <div class="alert-text">
+            <strong>Action Required:</strong> Marcus T. has 6 unfilled hours this week. Authorization window closes Friday.
+            <div class="alert-action">
+              <button class="btn-sm btn-primary" onclick="showSMSModal('Marcus')">📱 Trigger SMS Alert</button>
+              <button class="btn-sm btn-outline" onclick="openMatch()">Match Staff</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-banner">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-text">
+            <strong>Watch:</strong> Sofia R. is at 68% utilization. Technician called out Tue/Thu. 4 hours need coverage.
+            <div class="alert-action">
+              <button class="btn-sm btn-primary" onclick="showSMSModal('Sofia')">📱 Trigger SMS Alert</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="clientList">
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-name">Marcus T.</div>
+              <div class="client-meta">Auth: 30 hrs/mo · Assigned: Jayla M.</div>
+            </div>
+            <div class="hours-bar-wrap">
+              <div class="hours-label"><span>Delivered</span><span>18/30</span></div>
+              <div class="hours-bar"><div class="hours-fill" style="width:60%;background:#E63946"></div></div>
+            </div>
+            <span class="status-chip chip-alert">60% — Alert</span>
+          </div>
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-name">Sofia R.</div>
+              <div class="client-meta">Auth: 25 hrs/mo · Assigned: Devon K.</div>
+            </div>
+            <div class="hours-bar-wrap">
+              <div class="hours-label"><span>Delivered</span><span>17/25</span></div>
+              <div class="hours-bar"><div class="hours-fill" style="width:68%;background:#F4A261"></div></div>
+            </div>
+            <span class="status-chip chip-warn">68% — Watch</span>
+          </div>
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-name">Liam H.</div>
+              <div class="client-meta">Auth: 20 hrs/mo · Assigned: Priya S.</div>
+            </div>
+            <div class="hours-bar-wrap">
+              <div class="hours-label"><span>Delivered</span><span>19/20</span></div>
+              <div class="hours-bar"><div class="hours-fill" style="width:95%;background:#52B788"></div></div>
+            </div>
+            <span class="status-chip chip-ok">95% — On Track</span>
+          </div>
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-name">Amara J.</div>
+              <div class="client-meta">Auth: 32 hrs/mo · Assigned: TBD</div>
+            </div>
+            <div class="hours-bar-wrap">
+              <div class="hours-label"><span>Delivered</span><span>28/32</span></div>
+              <div class="hours-bar"><div class="hours-fill" style="width:87%;background:#52B788"></div></div>
+            </div>
+            <span class="status-chip chip-ok">87% — On Track</span>
+          </div>
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-name">Noah P.</div>
+              <div class="client-meta">Auth: 15 hrs/mo · Assigned: Jayla M.</div>
+            </div>
+            <div class="hours-bar-wrap">
+              <div class="hours-label"><span>Delivered</span><span>11/15</span></div>
+              <div class="hours-bar"><div class="hours-fill" style="width:73%;background:#F4A261"></div></div>
+            </div>
+            <span class="status-chip chip-warn">73% — Watch</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Matching Logic -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">🎯</span>
+        <div>
+          <h2>Matching Priority Framework</h2>
+          <div class="subtitle">How the engine ranks available staff for coverage</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="matching-rule">
+          <div class="rule-priority">1</div>
+          <div class="rule-content">
+            <h4>Assigned Providers Only — First Contact</h4>
+            <p>Only reach out to providers already assigned to this client's case. Continuity of care is the priority — a familiar provider reduces disruption, maintains rapport, and doesn't require re-briefing on the behavior plan. Never cold-contact an unassigned RBT for coverage.</p>
+          </div>
+        </div>
+        <div class="matching-rule">
+          <div class="rule-priority">2</div>
+          <div class="rule-content">
+            <h4>Schedule Gap Alignment</h4>
+            <p>Among assigned providers, confirm open availability in the specific time window needed — cross-reference their current session schedule before alerting.</p>
+          </div>
+        </div>
+        <div class="matching-rule">
+          <div class="rule-priority">3</div>
+          <div class="rule-content">
+            <h4>Current Hours Load</h4>
+            <p>Prefer assigned providers below 80% of their max weekly hours to prevent burnout and last-minute cancellations.</p>
+          </div>
+        </div>
+        <div class="matching-rule">
+          <div class="rule-priority">4</div>
+          <div class="rule-content">
+            <h4>Escalate If No Assigned Provider Available</h4>
+            <p>If no assigned provider can cover, escalate directly to the BCBA supervisor — do not automatically expand outreach to unassigned staff. The BCBA decides whether to bring in someone new and handles the client-family communication.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col">
+
+    <!-- Available Staff -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">👥</span>
+        <div>
+          <h2>Assigned Providers — Marcus T.</h2>
+          <div class="subtitle">Coverage outreach goes to assigned providers only. Escalate to BCBA if none available.</div>
+        </div>
+      </div>
+      <div class="card-body" id="staffList">
+        <div class="staff-card">
+          <div class="avatar">JM</div>
+          <div class="staff-info">
+            <div class="staff-name">Jayla M. <span style="background:#D4EDDA;color:#155724;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;">Primary RBT</span></div>
+            <div class="staff-meta">RBT · 2.3 mi from Marcus · 18/30 hrs used</div>
+            <div class="staff-avail"><span class="avail-dot dot-green"></span>Open: Mon 2–5pm, Wed 3–6pm, Fri 1–4pm</div>
+          </div>
+          <div>
+            <button class="match-btn" onclick="sendSMS('Jayla M.', 'Marcus T.')">📱 Alert</button>
+          </div>
+        </div>
+        <div class="staff-card">
+          <div class="avatar">PS</div>
+          <div class="staff-info">
+            <div class="staff-name">Priya S. <span style="background:#D4EDDA;color:#155724;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;">Assigned RBT</span></div>
+            <div class="staff-meta">RBT · 4.1 mi from Marcus · 14/30 hrs used</div>
+            <div class="staff-avail"><span class="avail-dot dot-green"></span>Open: Tue all day, Thu 1–6pm</div>
+          </div>
+          <div>
+            <button class="match-btn" onclick="sendSMS('Priya S.', 'Marcus T.')">📱 Alert</button>
+          </div>
+        </div>
+        <div class="staff-card" style="opacity:0.45;">
+          <div class="avatar">DK</div>
+          <div class="staff-info">
+            <div class="staff-name">Devon K. <span style="background:#F3F4F6;color:#6B7280;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;">Not assigned</span></div>
+            <div class="staff-meta">BT · 6.8 mi from Marcus · 22/30 hrs used</div>
+            <div class="staff-avail"><span class="avail-dot dot-yellow"></span>Open: Thu 3–5pm only</div>
+          </div>
+          <div>
+            <button class="match-btn" disabled style="opacity:0.4;cursor:not-allowed;">📱 Alert</button>
+          </div>
+        </div>
+        <div class="staff-card" style="opacity:0.45;">
+          <div class="avatar">CL</div>
+          <div class="staff-info">
+            <div class="staff-name">Carmen L. <span style="background:#F3F4F6;color:#6B7280;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;">Not assigned</span></div>
+            <div class="staff-meta">RBT · 9.2 mi from Marcus · 8/30 hrs used</div>
+            <div class="staff-avail"><span class="avail-dot dot-green"></span>Open: Mon–Fri afternoons</div>
+          </div>
+          <div>
+            <button class="match-btn" disabled style="opacity:0.4;cursor:not-allowed;">📱 Alert</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMS Template -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📱</span>
+        <div>
+          <h2>SMS Alert Template</h2>
+          <div class="subtitle">Auto-sent to matched staff when hours gap detected</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="sms-label">Outbound message to assigned provider:</div>
+        <div class="sms-bubble" id="smsTemplate">
+Hi [STAFF_NAME] 👋 This is [PRACTICE_NAME]. [CLIENT_FIRST_NAME] has an open session this week that needs coverage — you're already on their team so we're reaching out to you first.
+
+📅 Date/Time: [SESSION_DATETIME]
+📍 Location: [CLIENT_CITY]
+⏱️ Duration: [HOURS] hours
+
+Are you available?
+
+Reply YES to confirm or NO to pass. Questions? Call [SUPERVISOR_NUMBER].
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:var(--muted)">Sent via Twilio or OpenPhone when a gap is detected</span>
+          <button class="copy-btn" onclick="copyTemplate()">Copy Template</button>
+        </div>
+
+        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+          <div class="sms-label">Escalation message to BCBA supervisor:</div>
+          <div class="sms-bubble" style="background:#1A4E8A;font-size:12px;">
+🚨 COVERAGE GAP ALERT — [CLIENT_FIRST_NAME]
+
+No staff confirmed for [HOURS] hrs this week. Auth deadline: [AUTH_DEADLINE].
+
+Top unconfirmed matches: [STAFF_1], [STAFF_2], [STAFF_3]
+
+Action needed within 4 hours to avoid under-delivery.
+
+→ View Dashboard: [TRACKER_LINK]
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SMS Modal -->
+<div id="smsModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;display:none;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:16px;padding:28px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:4px">📱 Send Coverage Alert</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Preview the SMS before sending</p>
+    <div class="sms-bubble" id="modalSMSBody" style="font-size:12px;"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn-sm btn-outline" onclick="closeSMSModal()">Cancel</button>
+      <button class="btn-sm btn-primary" onclick="confirmSend()">✓ Send SMS</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showSMSModal(client) {
+  const modal = document.getElementById('smsModal');
+  document.getElementById('modalSMSBody').textContent =
+    `Hi there 👋 This is your ABA practice. We have an open session for ${client} that needs coverage this week.\n\nAre you available? Reply YES to confirm or NO to pass.`;
+  modal.style.display = 'flex';
+}
+
+function sendSMS(staff, client) {
+  const modal = document.getElementById('smsModal');
+  document.getElementById('modalSMSBody').textContent =
+    `Hi ${staff} 👋 This is your ABA practice. We have an open session for ${client} that needs coverage this week.\n\n📍 Location near you\n⏱️ Duration: 2–3 hours\n\nReply YES to confirm or NO to pass. First reply gets priority! Questions? Call your supervisor.`;
+  modal.style.display = 'flex';
+}
+
+function closeSMSModal() {
+  document.getElementById('smsModal').style.display = 'none';
+}
+
+function confirmSend() {
+  closeSMSModal();
+  const banner = document.createElement('div');
+  banner.className = 'alert-banner';
+  banner.style.background = '#D4EDDA';
+  banner.style.borderColor = '#52B788';
+  banner.innerHTML = '<span class="alert-icon">✅</span><div class="alert-text"><strong>SMS Sent!</strong> Staff notified. Check Alert Log for responses. You\'ll be escalated if no reply in 2 hours.</div>';
+  document.querySelector('.card-body').insertBefore(banner, document.querySelector('.alert-banner.red'));
+  setTimeout(() => banner.remove(), 5000);
+}
+
+function openMatch() {
+  document.getElementById('staffList').scrollIntoView({ behavior: 'smooth' });
+}
+
+function copyTemplate() {
+  const text = document.getElementById('smsTemplate').textContent.trim();
+  navigator.clipboard.writeText(text).then(() => {
+    event.target.textContent = '✓ Copied!';
+    setTimeout(() => event.target.textContent = 'Copy Template', 2000);
+  });
+}
+</script>
+</body>
+</html>

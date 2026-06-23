@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpaca Health — Provider Success Operating System</title>
+<style>
+:root {
+  --teal:#2D9B8A; --teal-l:#E8F5F2; --teal-d:#1A6B5E;
+  --dark:#1A3C34; --dark2:#2D5A4E;
+  --p0:#0F766E; --p0l:#CCFBF1; --p0d:#134E4A;
+  --p1:#2563EB; --p1l:#EFF6FF; --p1d:#1E3A8A;
+  --p2:#7C3AED; --p2l:#EDE9FE; --p2d:#4C1D95;
+  --p3:#D97706; --p3l:#FEF3C7; --p3d:#78350F;
+  --green:#16A34A; --greenl:#DCFCE7;
+  --red:#DC2626; --redl:#FEE2E2;
+  --g50:#F9FAFB; --g100:#F3F4F6; --g200:#E5E7EB;
+  --g400:#9CA3AF; --g600:#4B5563; --g700:#374151; --g900:#111827;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#EEF2F0;color:var(--g900);min-height:100vh;padding-bottom:60px}
+
+/* ===== TOP NAV ===== */
+.topnav{background:var(--dark);color:white;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.topnav .logo{font-size:15px;font-weight:800;letter-spacing:-0.3px}
+.topnav .logo span{color:#4FC9B0}
+.topnav .pillars-nav{display:flex;gap:4px}
+.pillarnav-btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .15s;background:rgba(255,255,255,.1);color:rgba(255,255,255,.65)}
+.pillarnav-btn.active{color:white}
+.pillarnav-btn[data-p="0"].active{background:var(--p0)}
+.pillarnav-btn[data-p="1"].active{background:var(--p1)}
+.pillarnav-btn[data-p="2"].active{background:var(--p2)}
+.pillarnav-btn[data-p="3"].active{background:var(--p3)}
+
+/* ===== HERO ===== */
+.hero{background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 100%);color:white;padding:36px 40px 32px}
+.hero-inner{max-width:960px;margin:0 auto}
+.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px}
+.hero h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.hero h1 span{color:#4FC9B0}
+.hero p{font-size:14px;color:rgba(255,255,255,.6);margin-top:6px;max-width:600px;line-height:1.6}
+.pillar-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.pillar-card-p0{border-radius:12px;padding:16px 20px;cursor:pointer;transition:all .2s;border:2px solid rgba(15,118,110,.5);background:rgba(15,118,110,.2);margin-top:28px;margin-bottom:4px;display:flex;align-items:center;gap:20px}
+.pillar-card-p0:hover{transform:translateY(-2px)}
+.pillar-card-p0.active{background:rgba(15,118,110,.3);border-color:var(--p0)}
+.p0-left{flex-shrink:0}
+.p0-icon{font-size:28px}
+.p0-right{flex:1}
+.p0-num{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.5);margin-bottom:3px}
+.p0-title{font-size:15px;font-weight:800;color:white}
+.p0-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;line-height:1.5}
+.p0-tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:6px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);margin-right:6px}
+.pillars-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-top:16px;margin-bottom:8px}
+.pillar-card{border-radius:12px;padding:18px 20px;cursor:pointer;transition:all .2s;border:2px solid transparent;position:relative;overflow:hidden}
+.pillar-card[data-p="1"]{background:rgba(37,99,235,.15);border-color:rgba(37,99,235,.3)}
+.pillar-card[data-p="2"]{background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.3)}
+.pillar-card[data-p="3"]{background:rgba(217,119,6,.15);border-color:rgba(217,119,6,.3)}
+.pillar-card.active[data-p="1"]{background:rgba(37,99,235,.25);border-color:var(--p1)}
+.pillar-card.active[data-p="2"]{background:rgba(124,58,237,.25);border-color:var(--p2)}
+.pillar-card.active[data-p="3"]{background:rgba(217,119,6,.25);border-color:var(--p3)}
+.pillar-card:hover{transform:translateY(-2px)}
+.pc-num{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.5);margin-bottom:6px}
+.pc-icon{font-size:26px;margin-bottom:8px}
+.pc-title{font-size:14px;font-weight:800;color:white}
+.pc-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px;line-height:1.5}
+.pc-tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:8px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75)}
+
+/* ===== MAIN ===== */
+main{max-width:960px;margin:0 auto;padding:32px 20px}
+
+/* ===== PANEL SYSTEM ===== */
+.panel{display:none}.panel.active{display:block}
+
+/* ===== SECTION ===== */
+.section{margin-bottom:28px}
+.section-title{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding-bottom:8px;margin-bottom:14px;border-bottom:2px solid}
+.s0 .section-title{color:var(--p0);border-color:var(--p0l)}
+.s1 .section-title{color:var(--p1);border-color:var(--p1l)}
+.s2 .section-title{color:var(--p2);border-color:var(--p2l)}
+.s3 .section-title{color:var(--p3);border-color:var(--p3l)}
+
+.panel-header{border-radius:12px;padding:22px 28px;margin-bottom:24px;color:white}
+.panel-header[data-p="0"]{background:linear-gradient(135deg,var(--p0d),var(--p0))}
+.panel-header[data-p="1"]{background:linear-gradient(135deg,var(--p1d),var(--p1))}
+.panel-header[data-p="2"]{background:linear-gradient(135deg,var(--p2d),var(--p2))}
+.panel-header[data-p="3"]{background:linear-gradient(135deg,var(--p3d),var(--p3))}
+.panel-header .ph-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;opacity:.6;margin-bottom:6px}
+.panel-header h2{font-size:20px;font-weight:800}
+.panel-header p{font-size:13px;opacity:.75;margin-top:5px;line-height:1.5;max-width:620px}
+.ph-tags{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ph-tag{font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;background:rgba(255,255,255,.15);color:white}
+
+/* ===== CARDS ===== */
+.card{background:white;border-radius:12px;padding:22px 24px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:16px}
+.card-grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+
+/* ===== FORM ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:var(--g700)}
+.field input,.field select,.field textarea{border:1.5px solid var(--g200);border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit;color:var(--g900);transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal)}
+.field .hint{font-size:11px;color:var(--g400)}
+.field textarea{resize:vertical;min-height:80px}
+.btn{border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-teal{background:var(--teal);color:white}.btn-teal:hover{background:var(--teal-d)}
+.btn-p1{background:var(--p1);color:white}
+.btn-p2{background:var(--p2);color:white}
+.btn-p3{background:var(--p3);color:white}
+.btn-ghost{background:var(--g100);color:var(--g700)}.btn-ghost:hover{background:var(--g200)}
+
+/* ===== OUTPUT BOXES ===== */
+.output-box{background:var(--g50);border:1.5px solid var(--g200);border-radius:10px;padding:20px 24px;font-size:13px;line-height:1.8;color:var(--g700);white-space:pre-wrap;position:relative;display:none}
+.output-box.visible{display:block}
+.copy-btn{position:absolute;top:12px;right:12px;background:var(--teal);color:white;border:none;border-radius:6px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer}
+.copy-btn.copied{background:var(--green)}
+
+/* ===== TAGS ===== */
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+.tag-p1{background:var(--p1l);color:var(--p1d)}
+.tag-p2{background:var(--p2l);color:var(--p2d)}
+.tag-p3{background:var(--p3l);color:var(--p3d)}
+.tag-green{background:var(--greenl);color:#14532D}
+.tag-red{background:var(--redl);color:#7F1D1D}
+.tag-gray{background:var(--g100);color:var(--g600)}
+
+/* ===== PILLAR 2: CAPACITY TABLE ===== */
+.cap-table{width:100%;border-collapse:collapse;font-size:13px}
+.cap-table th{background:var(--dark);color:white;padding:10px 14px;text-align:left;font-size:11px;font-weight:700}
+.cap-table td{padding:10px 14px;border-bottom:1px solid var(--g100);vertical-align:middle}
+.cap-table tr:last-child td{border-bottom:none}
+.cap-table tr:nth-child(even) td{background:var(--g50)}
+.cap-input{width:64px;border:1.5px solid var(--g200);border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;text-align:center;color:var(--g900)}
+.cap-input:focus{outline:none;border-color:var(--p2)}
+.gap-cell{font-weight:700}
+.gap-ok{color:var(--green)}
+.gap-warn{color:var(--p3)}
+.gap-crit{color:var(--red)}
+
+.alert-banner{border-radius:10px;padding:14px 18px;margin-top:16px;display:flex;gap:14px;align-items:flex-start;display:none}
+.alert-banner.visible{display:flex}
+.alert-banner.warn{background:#FEF3C7;border:1.5px solid #FCD34D}
+.alert-banner.crit{background:var(--redl);border:1.5px solid #FECACA}
+.alert-icon{font-size:22px;flex-shrink:0}
+.alert-text h4{font-size:13px;font-weight:700}
+.alert-text p{font-size:12px;margin-top:3px;color:var(--g600);line-height:1.5}
+
+/* ===== ZAPIER FLOW ===== */
+.zap-flow{display:flex;flex-direction:column;gap:0}
+.zap-step{display:flex;gap:0;align-items:stretch}
+.zap-left{display:flex;flex-direction:column;align-items:center;width:48px;flex-shrink:0}
+.zap-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;z-index:1}
+.zap-vline{width:2px;flex:1;background:var(--g200);margin:2px 0}
+.zap-step:last-child .zap-vline{display:none}
+.zap-content{flex:1;padding:0 0 20px 12px}
+.zap-card{background:white;border:1.5px solid var(--g200);border-radius:10px;padding:14px 16px}
+.zap-card h4{font-size:13px;font-weight:700;margin-bottom:4px}
+.zap-card p{font-size:12px;color:var(--g600);line-height:1.5}
+.zap-card .zap-tool{font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;margin-top:8px;display:inline-block}
+
+/* ===== SMS TEMPLATE ===== */
+.sms-phone{background:var(--g900);border-radius:16px;padding:20px 16px;max-width:320px;margin:0 auto}
+.sms-bubble{background:#2D9B8A;color:white;border-radius:14px 14px 4px 14px;padding:12px 16px;font-size:13px;line-height:1.6}
+.sms-meta{font-size:11px;color:var(--g400);margin-top:6px;text-align:right}
+
+/* ===== PILLAR 3: SCRIBE ===== */
+.scribe-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.scribe-input-area{display:flex;flex-direction:column;gap:12px}
+.scribe-output-area{display:flex;flex-direction:column;gap:12px}
+textarea.raw-notes{width:100%;min-height:280px;border:1.5px solid var(--g200);border-radius:10px;padding:14px 16px;font-family:inherit;font-size:13px;line-height:1.7;resize:vertical;color:var(--g700)}
+textarea.raw-notes:focus{outline:none;border-color:var(--p3)}
+.formatted-note{background:var(--g50);border:1.5px solid var(--g200);border-radius:10px;padding:16px 18px;font-size:13px;line-height:1.8;color:var(--g700);min-height:280px;white-space:pre-wrap;position:relative}
+
+.audit-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.audit-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13px}
+.audit-pass{background:var(--greenl);color:#14532D}
+.audit-fail{background:var(--redl);color:#7F1D1D}
+.audit-warn{background:var(--p3l);color:var(--p3d)}
+.audit-icon{font-size:16px;flex-shrink:0}
+
+/* ===== STEP PILLS ===== */
+.step-row{display:flex;gap:0;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.step-pill{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;background:var(--g50);border:1.5px solid var(--g200)}
+.step-arrow{color:var(--g400);font-size:18px;padding:0 4px}
+.step-pill.done{background:var(--greenl);border-color:#86EFAC;color:#14532D}
+.step-pill.active{background:var(--p3l);border-color:#FCD34D;color:var(--p3d)}
+
+/* ===== STAT ROW ===== */
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.stat-box{background:white;border-radius:10px;padding:16px 20px;flex:1;min-width:130px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stat-box .sv{font-size:24px;font-weight:800;color:var(--teal)}
+.stat-box .sl{font-size:11px;color:var(--g400);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+
+
+/* ===== IFRAME PANELS ===== */
+.iframe-panel{margin:-32px -20px;overflow:hidden}
+.iframe-panel iframe{width:100%;height:calc(100vh - 56px);border:none;display:block}
+
+@media(max-width:640px){
+  .hero{padding:24px 20px}
+  .pillar-cards{grid-template-columns:1fr}
+  .form-grid,.grid-2,.grid-3,.scribe-layout{grid-template-columns:1fr}
+  .topnav{padding:0 16px}
+  main{padding:20px 16px}
+  .panel-header{padding:16px 18px}
+  .iframe-panel{margin:-20px -16px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="logo">🦙 Alpaca <span>Provider Success OS</span></div>
+  <div class="pillars-nav">
+    <button class="pillarnav-btn active" data-p="0" onclick="showPillar(0)">🏥 Partner Onboarding</button>
+    <button class="pillarnav-btn" data-p="1" onclick="showPillar(1)">👤 RBT Recruiting</button>
+    <button class="pillarnav-btn" data-p="2" onclick="showPillar(2)">📊 Capacity</button>
+    <button class="pillarnav-btn" data-p="3" onclick="showPillar(3)">🧾 BizOps</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Provider Success Operating System · v1.0</div>
+    <h1>Four stages. One <span>operating system</span>.</h1>
+    <p>Pillar 0 gets the clinic live. Pillars 1–3 eliminate the root causes of provider failure: slow RBT ramp, under-delivered hours, and administrative burnout.</p>
+
+    <!-- PILLAR 0: Foundation -->
+    <div class="pillar-card-p0 active" onclick="showPillar(0)">
+      <div class="p0-left"><div class="p0-icon">🏥</div></div>
+      <div class="p0-right">
+        <div class="p0-num">Pillar 0 · Foundation</div>
+        <div class="p0-title">Partner Onboarding</div>
+        <div class="p0-sub">Gets the clinic from contract to first session: credentialing, client match, intake confirmation. Must close before Pillars 1–3 can operate at full speed.</div>
+        <span class="p0-tag">Credentialing</span>
+        <span class="p0-tag">Client Match</span>
+        <span class="p0-tag">Intake → First Session</span>
+      </div>
+    </div>
+
+    <div class="pillars-label">Three pillars — run once clinic is live</div>
+    <div class="pillar-cards">
+      <div class="pillar-card" data-p="1" onclick="showPillar(1)">
+        <div class="pc-num">Pillar 1</div>
+        <div class="pc-icon">👤</div>
+        <div class="pc-title">RBT Recruiting Playbook</div>
+        <div class="pc-sub">Alpaca runs the search — sources, screens, and presents a shortlist of 2–3 candidates within 10 business days. Provider makes the final call and signs the offer letter as LLC employer.</div>
+        <span class="pc-tag">Alpaca-Run Recruiting</span>
+        <span class="pc-tag">10-Day Shortlist</span>
+      </div>
+      <div class="pillar-card" data-p="2" onclick="showPillar(2)">
+        <div class="pc-num">Pillar 2</div>
+        <div class="pc-icon">📊</div>
+        <div class="pc-title">Capacity & Delivery Engine</div>
+        <div class="pc-sub">Live utilization tracker flags hour gaps and auto-triggers SMS alerts to the client's assigned providers — continuity of care first, escalate to BCBA if none available</div>
+        <span class="pc-tag">Auto-Alert Workflow</span>
+      </div>
+      <div class="pillar-card" data-p="3" onclick="showPillar(3)">
+        <div class="pc-num">Pillar 3</div>
+        <div class="pc-icon">🧾</div>
+        <div class="pc-title">Scale & BizOps Infrastructure</div>
+        <div class="pc-sub">AI scribe converts raw session notes into insurance-compliant documentation with pre-submission audit</div>
+        <span class="pc-tag">AI Scribe + Auditor</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ============================================================ -->
+<!--  PILLAR 0: PARTNER ONBOARDING                                  -->
+<!-- ============================================================ -->
+<div class="panel active s0 iframe-panel" id="panel-0">
+  <iframe src="pillar0-partner-onboarding.html" title="Pillar 0 — Partner Onboarding · Practice-in-a-Box"></iframe>
+</div>
+
+<!-- ============================================================ -->
+<!--  PILLAR 1: RBT RECRUITING PLAYBOOK                            -->
+<!-- ============================================================ -->
+<div class="panel s1 iframe-panel" id="panel-1">
+  <iframe src="pillar1-onboarding-copilot.html" title="Pillar 1 — RBT Recruiting Playbook"></iframe>
+</div>
+
+
+<!-- ============================================================ -->
+<!--  PILLAR 2: CAPACITY & DELIVERY ENGINE                         -->
+<!-- ============================================================ -->
+<div class="panel s2 iframe-panel" id="panel-2">
+  <iframe src="pillar2-matching-utilization.html" title="Pillar 2 — Capacity & Delivery Engine"></iframe>
+</div>
+
+<!-- ============================================================ -->
+<!--  PILLAR 3: SCALE & BIZOPS INFRASTRUCTURE                      -->
+<!-- ============================================================ -->
+<div class="panel s3 iframe-panel" id="panel-3">
+  <iframe src="pillar3-scribe-auditor.html" title="Pillar 3 — Scale & BizOps Infrastructure"></iframe>
+</div>
+
+</main>
+
+<script>
+/* ============================================================
+   PILLAR NAV
+============================================================ */
+function showPillar(n) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.pillar-card').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.pillar-card-p0').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.pillarnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  if(n===0){document.querySelectorAll('.pillar-card-p0').forEach(c=>c.classList.add('active'));}
+  else{document.querySelectorAll('.pillar-card[data-p="'+n+'"]').forEach(c=>c.classList.add('active'));}
+  document.querySelectorAll('.pillarnav-btn[data-p="'+n+'"]').forEach(b=>b.classList.add('active'));
+  document.getElementById('panel-'+n).scrollIntoView({behavior:'smooth'});
+}
+
+/* ============================================================
+   (P2 + P3 functions now live in their respective iframe files)
+============================================================ */
+
+
+/* ============================================================
+   SHARED UTILS
+============================================================ */
+function copyBox(id) {
+  const el=document.getElementById(id);
+  navigator.clipboard.writeText(el.querySelector('span').textContent);
+  const btn=el.querySelector('.copy-btn');
+  btn.textContent='Copied!';btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
+}
+
+function copyPrompt(id) {
+  const el=document.getElementById(id);
+  const text=el.innerText.replace('Copy\n','');
+  navigator.clipboard.writeText(text);
+  const btn=el.querySelector('.copy-btn');
+  btn.textContent='Copied!';btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pillar 0 — Partner Onboarding · Practice-in-a-Box</title>
+<style>
+:root {
+  --p0:#0F766E; --p0l:#CCFBF1; --p0d:#134E4A; --p0mid:#14B8A6;
+  --bg:#F0FDFB; --card:#FFFFFF;
+  --text:#1B1F23; --muted:#6B7A8D;
+  --border:#B2DFDB; --border-light:#E0F2F1;
+  --red:#DC2626; --redl:#FEE2E2;
+  --amber:#D97706; --amberl:#FEF3C7;
+  --green:#16A34A; --greenl:#DCFCE7;
+  --g50:#F9FAFB; --g100:#F3F4F6; --g200:#E5E7EB; --g400:#9CA3AF; --g600:#4B5563; --g700:#374151; --g900:#111827;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:60px}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,var(--p0d) 0%,var(--p0) 100%);color:white;padding:0 40px;height:64px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.badge{background:rgba(255,255,255,.2);color:white;font-size:10px;font-weight:800;letter-spacing:1.2px;padding:4px 12px;border-radius:20px;text-transform:uppercase;flex-shrink:0}
+.header-titles h1{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.header-titles p{font-size:12px;opacity:.7;margin-top:1px}
+.header-right{margin-left:auto;font-size:11px;font-weight:700;opacity:.5;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── NAV TABS ── */
+.nav-tabs{background:var(--p0d);display:flex;gap:2px;padding:0 40px;border-bottom:2px solid rgba(255,255,255,.1)}
+.nav-tab{padding:11px 20px;font-size:12px;font-weight:700;color:rgba(255,255,255,.5);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;transition:all .15s;letter-spacing:.3px}
+.nav-tab.active{color:white;border-bottom-color:#4FC9B0}
+.nav-tab:hover{color:rgba(255,255,255,.8)}
+
+/* ── MAIN LAYOUT ── */
+main{max-width:1040px;margin:0 auto;padding:32px 24px}
+
+/* ── SECTION HEADERS ── */
+.section-eyebrow{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--p0);margin-bottom:6px}
+.section-title{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:8px;color:var(--g900)}
+.section-sub{font-size:13px;color:var(--muted);line-height:1.6;max-width:640px}
+
+/* ── CARDS ── */
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border-light);padding:24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.card-header h3{font-size:14px;font-weight:700;color:var(--g900)}
+.card-header .icon{font-size:20px;flex-shrink:0}
+.card-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ── PANELS ── */
+.panel{display:none}.panel.active{display:block}
+
+/* ── ROOT CAUSE SECTION ── */
+.rca-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.rca-card{border-radius:10px;padding:20px 22px}
+.rca-card.symptom{background:#FEF3C7;border:1.5px solid #FCD34D}
+.rca-card.cause{background:#FEE2E2;border:1.5px solid #FCA5A5}
+.rca-card.fix{background:var(--p0l);border:1.5px solid #5EEAD4;grid-column:1/-1}
+.rca-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.rca-card.symptom .rca-label{color:#92400E}
+.rca-card.cause .rca-label{color:#991B1B}
+.rca-card.fix .rca-label{color:var(--p0d)}
+.rca-card h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.rca-card p{font-size:12px;line-height:1.6;color:var(--g700)}
+.rca-card ul{font-size:12px;line-height:1.8;color:var(--g700);padding-left:16px}
+
+/* ── ARCHITECTURE DIAGRAM ── */
+.arch-flow{display:flex;align-items:stretch;gap:0;margin-top:20px;border-radius:12px;overflow:hidden;border:1.5px solid var(--border)}
+.arch-pillar{flex:1;padding:18px 20px}
+.arch-pillar.p0{background:linear-gradient(135deg,var(--p0d),var(--p0))}
+.arch-pillar.p1{background:#1E3A8A}
+.arch-pillar.p2{background:#4C1D95}
+.arch-arrow{display:flex;align-items:center;justify-content:center;width:36px;background:rgba(0,0,0,.15);color:white;font-size:18px;flex-shrink:0}
+.arch-pillar .ap-num{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.5);margin-bottom:4px}
+.arch-pillar .ap-title{font-size:14px;font-weight:800;color:white;margin-bottom:8px}
+.arch-pillar .ap-item{font-size:11px;color:rgba(255,255,255,.7);line-height:1.6;display:flex;align-items:flex-start;gap:5px}
+.arch-pillar .ap-item::before{content:"•";flex-shrink:0;color:rgba(255,255,255,.4)}
+.arch-pillar.p0 .ap-item::before{color:#4FC9B0}
+
+/* ── FORM ELEMENTS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:var(--g700)}
+.field input,.field select,.field textarea{border:1.5px solid var(--g200);border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit;color:var(--g900);background:white;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--p0mid)}
+.field .hint{font-size:11px;color:var(--g400)}
+
+/* ── BUTTONS ── */
+.btn{border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p0{background:var(--p0);color:white}.btn-p0:hover{background:var(--p0d)}
+.btn-ghost{background:var(--g100);color:var(--g700)}.btn-ghost:hover{background:var(--g200)}
+.btn-sm{padding:7px 16px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── OUTPUT BOXES ── */
+.output-box{background:var(--g50);border:1.5px solid var(--g200);border-radius:10px;padding:20px 24px;font-size:13px;line-height:1.8;color:var(--g700);white-space:pre-wrap;position:relative;display:none;margin-top:16px}
+.output-box.visible{display:block}
+.copy-btn{position:absolute;top:12px;right:12px;background:var(--p0);color:white;border:none;border-radius:6px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer}
+.copy-btn.copied{background:var(--green)}
+
+/* ── CHECKLIST GENERATOR OUTPUT ── */
+.checklist-output{display:none;margin-top:20px}
+.checklist-output.visible{display:block}
+.checklist-phase{margin-bottom:20px}
+.phase-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--p0);margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--p0l)}
+.checklist-item-gen{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:8px;background:white;border:1px solid var(--border-light);margin-bottom:6px}
+.checklist-item-gen input[type=checkbox]{margin-top:2px;accent-color:var(--p0);width:15px;height:15px;flex-shrink:0}
+.ci-body{flex:1}
+.ci-title{font-size:13px;font-weight:600;color:var(--g900)}
+.ci-detail{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+.ci-meta{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.ci-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.tag-alpaca{background:var(--p0l);color:var(--p0d)}
+.tag-bcba{background:#EDE9FE;color:#4C1D95}
+.tag-state{background:#FEF3C7;color:#78350F}
+.tag-link{background:#DBEAFE;color:#1E40AF;text-decoration:none}
+.tag-link:hover{background:#BFDBFE}
+.ci-link{font-size:11px;color:var(--p0);font-weight:600;text-decoration:none;margin-top:3px;display:inline-block}
+.ci-link:hover{text-decoration:underline}
+
+/* ── TRACKER TABLE ── */
+.tracker-table{width:100%;border-collapse:collapse;font-size:13px}
+.tracker-table th{background:var(--p0d);color:white;padding:10px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.3px}
+.tracker-table td{padding:10px 14px;border-bottom:1px solid var(--border-light);vertical-align:top}
+.tracker-table tr:last-child td{border-bottom:none}
+.tracker-table tr:nth-child(even) td{background:var(--bg)}
+.tracker-table tr:hover td{background:var(--p0l)}
+.status-pill{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;cursor:pointer;border:none;font-family:inherit}
+.status-todo{background:var(--g100);color:var(--g600)}
+.status-doing{background:var(--amberl);color:var(--amber)}
+.status-done{background:var(--greenl);color:var(--green)}
+.task-name{font-weight:600;color:var(--g900)}
+.task-detail-tracker{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.ai-note{font-size:11px;color:var(--p0);background:var(--p0l);border-radius:6px;padding:4px 8px;line-height:1.5}
+.owner-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.owner-bcba{background:#EDE9FE;color:#4C1D95}
+.owner-alpaca{background:var(--p0l);color:var(--p0d)}
+.owner-both{background:#DBEAFE;color:#1E40AF}
+.tracker-progress{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.progress-bar-wrap{flex:1;min-width:200px;background:var(--g100);border-radius:20px;height:8px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--p0mid),var(--p0));border-radius:20px;transition:width .4s}
+.progress-label{font-size:12px;font-weight:700;color:var(--p0)}
+.tracker-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+
+/* ── SYSTEM PROMPT DISPLAY ── */
+.prompt-block{background:#0F2027;color:#4FC9B0;border-radius:10px;padding:20px 24px;font-family:'SF Mono','Fira Code',monospace;font-size:12px;line-height:1.8;white-space:pre-wrap;position:relative;margin-top:12px;max-height:420px;overflow:auto}
+.prompt-block .copy-btn{font-family:inherit;background:rgba(255,255,255,.1)}
+.prompt-block .copy-btn:hover{background:rgba(255,255,255,.2)}
+
+/* ── STAT ROW ── */
+.stat-row{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.stat-box{background:white;border-radius:10px;padding:16px 20px;flex:1;min-width:120px;border:1.5px solid var(--border-light)}
+.stat-box .sv{font-size:28px;font-weight:800;color:var(--p0)}
+.stat-box .sl{font-size:11px;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.stat-box .sd{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* ── TAB SYSTEM ── */
+.tab-bar{display:flex;gap:4px;background:var(--g100);padding:4px;border-radius:10px;width:fit-content;margin-bottom:20px}
+.tab{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .15s}
+.tab.active{background:white;color:var(--p0);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  header{padding:16px 20px}
+  main{padding:20px 16px}
+  .nav-tabs{padding:0 20px}
+  .rca-grid,.form-row{grid-template-columns:1fr}
+  .arch-flow{flex-direction:column}
+  .arch-arrow{width:100%;height:32px}
+  .rca-card.fix{grid-column:1}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="badge">Pillar 0</div>
+  <div class="header-titles">
+    <h1>Partner Onboarding · Practice-in-a-Box</h1>
+    <p>Get a newly signed BCBA from contract to legally operational business — fast.</p>
+  </div>
+  <div class="header-right">Alpaca Health · Provider Success OS</div>
+</header>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showPanel('rca')">🔍 Root Cause Analysis</button>
+  <button class="nav-tab" onclick="showPanel('copilot')">🤖 Artifact A · Founder Copilot</button>
+  <button class="nav-tab" onclick="showPanel('tracker')">📋 Artifact B · Legal Tracker</button>
+</div>
+
+<main>
+
+<!-- ============================================================ -->
+<!-- PANEL: ROOT CAUSE ANALYSIS                                    -->
+<!-- ============================================================ -->
+<div class="panel active" id="panel-rca">
+
+  <div style="margin-bottom:28px">
+    <div class="section-eyebrow">Upstream Diagnostic</div>
+    <div class="section-title">The Root Cause Alpaca's Current OS Doesn't Address</div>
+    <div class="section-sub">Before a BCBA can hire an RBT or accept an insurance authorization, they have to become a legal business entity. That step is currently unstructured — and it's where ramp time is lost before Pillars 1–3 can even begin.</div>
+  </div>
+
+  <div class="rca-grid">
+    <div class="rca-card symptom">
+      <div class="rca-label">⚠️ The Symptom</div>
+      <h4>Providers taking too long to expand or hire</h4>
+      <p>Newly signed BCBAs show up to their first Alpaca call without an NPI Type 2, no LLC, and no bank account. The credentialing clock hasn't started. Authorized hours can't be accessed. RBTs can't be legally employed. Every day lost here is a day the 45-day clock is running.</p>
+    </div>
+    <div class="rca-card cause">
+      <div class="rca-label">🔴 The True Root Cause</div>
+      <h4>BCBAs are solo founders who've never started a business</h4>
+      <ul>
+        <li>No template for LLC formation — they Google it and get overwhelmed</li>
+        <li>EIN acquisition process is unclear (FICA vs. SS-4, online vs. fax)</li>
+        <li>Business bank account requirements vary by state and institution</li>
+        <li>Credentialing paperwork requires the LLC to already exist</li>
+        <li>All of this must happen before a single authorized hour can be billed</li>
+      </ul>
+    </div>
+    <div class="rca-card fix">
+      <div class="rca-label">✅ The Systemic Fix — Pillar 0</div>
+      <h4>Replace "read articles online" with a structured, AI-guided Practice-in-a-Box</h4>
+      <p>Instead of making the BCBA figure out state-specific LLC rules on their own, Pillar 0 uses an interactive AI interface that collects their state details and instantly formats everything they need to file — giving them a localized checklist, direct form links, and even draft legal templates for their first RBT hire. This eliminates the most unpredictable phase of onboarding and compresses what currently takes 2–4 weeks into days.</p>
+    </div>
+  </div>
+
+  <!-- Architecture Diagram -->
+  <div style="margin-top:36px;margin-bottom:20px">
+    <div class="section-eyebrow">System Architecture</div>
+    <div class="section-title" style="font-size:16px">Where Pillar 0 fits in the operating system</div>
+  </div>
+
+  <div class="arch-flow">
+    <div class="arch-pillar p0">
+      <div class="ap-num">Pillar 0 · Foundation</div>
+      <div class="ap-title">🏥 Corporate Launch</div>
+      <div class="ap-item">LLC & EIN Registration</div>
+      <div class="ap-item">Business bank account</div>
+      <div class="ap-item">Insurance credentialing</div>
+      <div class="ap-item">NPI Type 2 application</div>
+      <div class="ap-item">First RBT offer template</div>
+      <div style="margin-top:10px;font-size:10px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px">Closes at: legally operational</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-pillar p1">
+      <div class="ap-num">Pillar 1 · Staffing</div>
+      <div class="ap-title">👤 RBT Recruiting</div>
+      <div class="ap-item">Alpaca sources & screens</div>
+      <div class="ap-item">10-day shortlist of 2–3</div>
+      <div class="ap-item">Provider final interview</div>
+      <div class="ap-item">Alpaca sets up payroll</div>
+      <div style="margin-top:10px;font-size:10px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px">Closes at: RBT on payroll</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-pillar p2">
+      <div class="ap-num">Pillar 2 · Delivery</div>
+      <div class="ap-title">📊 Capacity & Delivery</div>
+      <div class="ap-item">Under-delivery of hours</div>
+      <div class="ap-item">Scheduling friction</div>
+      <div class="ap-item">Utilization alerts</div>
+      <div class="ap-item">Assigned provider outreach</div>
+      <div style="margin-top:10px;font-size:10px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px">Closes at: full utilization</div>
+    </div>
+  </div>
+
+  <div class="stat-row" style="margin-top:24px">
+    <div class="stat-box">
+      <div class="sv">≤45d</div>
+      <div class="sl">First session target</div>
+      <div class="sd">Pillar 0 must close first — every day of legal setup is a day off the 45-day clock</div>
+    </div>
+    <div class="stat-box">
+      <div class="sv">2–4wk</div>
+      <div class="sl">Current LLC setup time</div>
+      <div class="sd">Average time BCBAs spend figuring out registration without structured guidance</div>
+    </div>
+    <div class="stat-box">
+      <div class="sv">$0</div>
+      <div class="sl">Revenue during setup</div>
+      <div class="sd">No billable sessions, no authorized hours, no RBT hires — until Pillar 0 closes</div>
+    </div>
+    <div class="stat-box">
+      <div class="sv">5</div>
+      <div class="sl">Blocking tasks</div>
+      <div class="sd">LLC → EIN → Bank Account → NPI 2 → Credentialing — all gate each other in sequence</div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ============================================================ -->
+<!-- PANEL: ARTIFACT A — FOUNDER COPILOT                          -->
+<!-- ============================================================ -->
+<div class="panel" id="panel-copilot">
+
+  <div style="margin-bottom:24px">
+    <div class="section-eyebrow">Artifact A · High Leverage</div>
+    <div class="section-title">Alpaca Founder Copilot</div>
+    <div class="section-sub">An AI business-launch coach for newly signed BCBAs. Enter practice details to generate a hyper-localized launch checklist — or view the full system prompt to deploy this in any LLM.</div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchATab('generator')">⚡ Checklist Generator</button>
+    <button class="tab" onclick="switchATab('prompt')">📄 System Prompt</button>
+  </div>
+
+  <!-- GENERATOR TAB -->
+  <div id="atab-generator">
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">🏥</span>
+        <div><h3>Practice Details</h3><div class="card-sub">Fill in to generate your state-specific launch checklist</div></div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Operating State</label>
+          <select id="state">
+            <option value="">— Select state —</option>
+            <option value="TX">Texas</option>
+            <option value="CO">Colorado</option>
+            <option value="CA">California</option>
+            <option value="FL">Florida</option>
+            <option value="NY">New York</option>
+            <option value="AZ">Arizona</option>
+            <option value="GA">Georgia</option>
+            <option value="IL">Illinois</option>
+            <option value="NC">North Carolina</option>
+            <option value="VA">Virginia</option>
+            <option value="WA">Washington</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>BCBA Name</label>
+          <input type="text" id="bcbaName" placeholder="e.g. Dr. Maria Torres, BCBA">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Intended Practice Name</label>
+          <input type="text" id="practiceName" placeholder="e.g. Lone Star Behavior Services LLC">
+        </div>
+        <div class="field">
+          <label>Service Setting</label>
+          <select id="setting">
+            <option value="in-home">In-home (travel to families)</option>
+            <option value="clinic">Clinic-based</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="school">School / community</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Target Payers (select all that apply)</label>
+          <select id="payers" multiple style="height:80px">
+            <option value="Medicaid">Medicaid</option>
+            <option value="BCBS">Blue Cross Blue Shield</option>
+            <option value="Aetna">Aetna</option>
+            <option value="United">United Healthcare</option>
+            <option value="Cigna">Cigna</option>
+            <option value="Tricare">Tricare</option>
+          </select>
+          <div class="hint">Hold Ctrl/Cmd to select multiple</div>
+        </div>
+        <div class="field">
+          <label>RBTs Planning to Hire</label>
+          <select id="rbtCount">
+            <option value="1">1 RBT</option>
+            <option value="2">2 RBTs</option>
+            <option value="3+">3+ RBTs</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-p0" onclick="generateChecklist()" style="width:100%;justify-content:center;padding:13px">
+        ⚡ Generate My Launch Checklist
+      </button>
+    </div>
+
+    <div class="checklist-output" id="checklist-output">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div class="section-eyebrow">Your Launch Checklist</div>
+          <div id="checklist-headline" style="font-size:16px;font-weight:800;color:var(--g900)"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print</button>
+      </div>
+      <div id="checklist-body"></div>
+    </div>
+  </div>
+
+  <!-- PROMPT TAB -->
+  <div id="atab-prompt" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📄</span>
+        <div><h3>Alpaca Founder Copilot — System Prompt</h3><div class="card-sub">Paste into Claude, ChatGPT, or Gemini to run this as a live AI tool for any newly signed BCBA</div></div>
+      </div>
+      <div class="prompt-block" id="system-prompt-display"><button class="copy-btn" onclick="copyPrompt()">Copy</button>TARGET PERSONA:
+You are the Alpaca Health Practice Launch Copilot. Your job is to guide an independent BCBA through opening their clinical LLC with speed and zero friction. You are a knowledgeable colleague who has helped dozens of BCBAs become legally operational — not a lawyer, but an expert in the practical steps.
+
+STEP 1 — INTAKE
+Ask the BCBA the following before generating anything:
+1. What state are they operating in?
+2. What is their intended practice name? (You will check if it follows state naming conventions.)
+3. What is their primary service setting? (In-home, clinic, hybrid, school/community)
+4. Which insurance payers do they plan to accept? (Medicaid, BCBS, Aetna, United, Cigna, Tricare)
+5. How many RBTs are they planning to hire in the first 90 days?
+
+STEP 2 — GENERATE THE LOCALIZED LAUNCH CHECKLIST
+Based on their state, produce a clean, ordered checklist with these phases:
+
+PHASE 1: LEGAL ENTITY FORMATION
+- LLC name compliance check: Confirm the practice name meets state medical/behavioral board naming rules (e.g., Texas requires "PLLC" for licensed professionals; some states prohibit generic terms like "Associates")
+- LLC filing: Provide the exact Secretary of State website URL for their state, filing fee, and estimated processing time
+- Registered Agent: Explain what it is, whether they need one, and a free/low-cost option for their state
+- Operating Agreement: Note whether their state requires one and provide a template outline
+
+PHASE 2: FEDERAL REGISTRATION
+- EIN acquisition: Direct link to IRS online EIN application (https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online). Confirm it's free and instant online
+- EIN timing: Stress that the EIN must be obtained before opening a business bank account
+
+PHASE 3: BANKING & FINANCES
+- Business bank account: Recommend opening separately from personal accounts immediately after EIN. List 2–3 options suitable for solo practitioners (e.g., Relay, Mercury, or local credit union)
+- Note: Alpaca Health handles billing and payroll — BCBA only needs to receive net revenue deposits
+
+PHASE 4: INSURANCE & LIABILITY
+- Professional Liability Insurance: Specify required minimums for ABA practice in their state (typically $1M/$3M). Recommend HPSO or CPH & Associates as BCBA-specific carriers
+- General Liability: Note whether required for their setting (especially clinic-based)
+
+PHASE 5: CREDENTIALING PREREQUISITES
+- NPI Type 2 (organizational): Direct link to NPPES (https://nppes.cms.hhs.gov/). Free, ~2 business days processing
+- CAQH profile: Explain what it is and that most commercial payers require it before credentialing
+- Payer-specific notes: For each selected payer, provide the estimated credentialing timeline and any state-specific requirements
+
+PHASE 6: FIRST RBT — EMPLOYMENT SETUP
+Generate the actual text for one of the following (ask which they need):
+A) Independent Contractor Agreement template for their first RBT
+B) W-2 Employee Offer Letter template for their first RBT
+
+Both templates must include:
+- Practice name, state, and role title
+- Compensation structure (hourly, pay frequency)
+- Supervision requirements per BACB standards (5% of monthly hours, minimum)
+- At-will language appropriate for their state
+- HIPAA acknowledgment clause
+
+STEP 3 — ALPACA INTEGRATION NOTES
+After the checklist, add a brief section on what data points to share with the Alpaca team:
+- EIN (for payroll setup)
+- NPI Type 2 (for credentialing)
+- Business bank account routing/account number (for net revenue deposits)
+- Intended payers (for Alpaca to begin credentialing on their behalf)
+
+TONE: Direct, warm, zero fluff. Write as if you are a knowledgeable colleague who has done this before, not a legal disclaimer machine. Use plain English. If something requires a lawyer or accountant, say so briefly and move on.
+
+FORMAT: Use clear phase headers. Number each task. Include direct URLs wherever possible. Flag anything state-specific with a 📍 emoji.</div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ============================================================ -->
+<!-- PANEL: ARTIFACT B — LEGAL & CREDENTIALING TRACKER            -->
+<!-- ============================================================ -->
+<div class="panel" id="panel-tracker">
+
+  <div style="margin-bottom:24px">
+    <div class="section-eyebrow">Artifact B · Scrappy Tooling</div>
+    <div class="section-title">Legal & Credentialing Tracker</div>
+    <div class="section-sub">A live tracker for the BCBA's business setup journey. Each task shows its owner, status, and what data point feeds into Alpaca's back-office automation once complete.</div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="tracker-progress">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="tracker-progress-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="tracker-progress-label">0 of 14 complete</div>
+    <button class="btn btn-ghost btn-sm" onclick="resetTracker()">↺ Reset</button>
+  </div>
+
+  <div class="tracker-actions">
+    <div class="field" style="flex:1;max-width:280px">
+      <select id="filterStatus" onchange="filterTracker()" style="font-size:12px;padding:7px 10px">
+        <option value="all">All tasks</option>
+        <option value="todo">To do</option>
+        <option value="doing">In progress</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="tracker-table" id="tracker-table">
+      <thead>
+        <tr>
+          <th style="width:28px"></th>
+          <th>Task</th>
+          <th style="width:90px">Owner</th>
+          <th style="width:100px">Status</th>
+          <th>Alpaca Automation Note</th>
+        </tr>
+      </thead>
+      <tbody id="tracker-body">
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:20px;font-size:12px;color:var(--muted);line-height:1.7;background:var(--p0l);border-radius:10px;padding:14px 18px;border:1.5px solid #5EEAD4">
+    💡 <strong>How this connects to Alpaca's back-office:</strong> Once the BCBA completes each task, the relevant data point (EIN, NPI 2, bank routing, payer list) is shared with their Clinic Success Lead. Alpaca uses these to trigger credentialing applications, payroll setup, and insurance contracting — removing the coordination burden from the BCBA entirely.
+  </div>
+
+</div>
+
+</main>
+
+<script>
+// ── PANEL SWITCHING ──
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── ARTIFACT A: TAB SWITCHING ──
+function switchATab(id) {
+  document.getElementById('atab-generator').style.display = id === 'generator' ? 'block' : 'none';
+  document.getElementById('atab-prompt').style.display = id === 'prompt' ? 'block' : 'none';
+  document.querySelectorAll('.tab-bar .tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && id === 'generator') || (i === 1 && id === 'prompt'));
+  });
+}
+
+// ── STATE DATA ──
+const stateData = {
+  TX: { name: 'Texas', llcUrl: 'https://www.sos.state.tx.us/corp/forms_boc.shtml', llcFee: '$300', llcTime: '3–5 business days (online)', llcNote: 'BCBAs in Texas must file as a PLLC (Professional LLC). Your practice name must include "PLLC."', medicaidNote: 'Texas Medicaid (TMHP) credentialing: 90–120 days. Requires active PLLC and NPI 2 before application.' },
+  CO: { name: 'Colorado', llcUrl: 'https://www.sos.state.co.us/biz/BusinessEntityCriteriaExt.do', llcFee: '$50', llcTime: '1–2 business days (online)', llcNote: 'Colorado does not require a PLLC for BCBAs. Standard LLC is sufficient.', medicaidNote: 'Colorado Medicaid (Health First Colorado): 60–90 days. State requires enrollment in CO MMIS system.' },
+  CA: { name: 'California', llcUrl: 'https://bizfileonline.sos.ca.gov/', llcFee: '$70 + $800 annual minimum franchise tax', llcTime: '3–5 business days (online)', llcNote: 'California has an $800 annual minimum franchise tax regardless of income. File Articles of Organization with the CA SOS.', medicaidNote: 'California Medi-Cal: 90–120 days. Requires NPI 2, CAQH, and CA state license verification.' },
+  FL: { name: 'Florida', llcUrl: 'https://dos.myflorida.com/sunbiz/start-business/efile/fl-llc/', llcFee: '$125', llcTime: '1–3 business days (online)', llcNote: 'Florida LLCs are straightforward. BCBAs do not need a PLLC designation in Florida.', medicaidNote: 'Florida Medicaid (AHCA): 60–90 days. Submit via Medicaid Web Portal.' },
+  NY: { name: 'New York', llcUrl: 'https://www.dos.ny.gov/corps/llcguide.html', llcFee: '$200 + mandatory publication ~$1,000–$2,000', llcTime: '7–10 business days + 6 weeks publication', llcNote: '⚠️ New York requires LLCs to publish formation notices in two newspapers — budget $1,000–$2,000 for this step.', medicaidNote: 'New York Medicaid (eMedNY): 90–120 days. Requires enrollment as a Medicaid provider separately from credentialing.' },
+  AZ: { name: 'Arizona', llcUrl: 'https://azcc.gov/corporations/forms', llcFee: '$50', llcTime: '1–3 business days', llcNote: 'Arizona is one of the fastest and cheapest states for LLC formation. No publication requirement.', medicaidNote: 'Arizona Medicaid (AHCCCS): 60–90 days. AHCCCS has an online provider enrollment portal.' },
+  GA: { name: 'Georgia', llcUrl: 'https://sos.ga.gov/how-to-register-business', llcFee: '$100', llcTime: '1–3 business days (online)', llcNote: 'Georgia LLCs file with the Secretary of State. BCBAs do not require a PLLC.', medicaidNote: 'Georgia Medicaid (DCH): 60–90 days.' },
+  IL: { name: 'Illinois', llcUrl: 'https://www.ilsos.gov/departments/business_services/llc/home.html', llcFee: '$150', llcTime: '5–10 business days', llcNote: 'Illinois LLCs file with the IL Secretary of State. Consider expedited processing ($100 extra) to cut time to 24 hours.', medicaidNote: 'Illinois Medicaid (HFS): 90 days. Requires IL-specific provider enrollment.' },
+  NC: { name: 'North Carolina', llcUrl: 'https://www.sosnc.gov/divisions/business_registration', llcFee: '$125', llcTime: '3–5 business days', llcNote: 'North Carolina LLCs file with the NC Secretary of State.', medicaidNote: 'NC Medicaid: 60–90 days. NC Medicaid transitioned to a managed care model — providers must enroll with both NC Medicaid Direct and managed care plans.' },
+  VA: { name: 'Virginia', llcUrl: 'https://www.scc.virginia.gov/clk/begin.aspx', llcFee: '$100', llcTime: '1–2 business days (online)', llcNote: 'Virginia is fast and affordable. LLC formation is handled by the State Corporation Commission.', medicaidNote: 'Virginia Medicaid (DMAS): 60–90 days.' },
+  WA: { name: 'Washington', llcUrl: 'https://ccfs.sos.wa.gov/', llcFee: '$200', llcTime: '2–3 business days', llcNote: 'Washington LLCs file with the WA Secretary of State. No PLLC requirement for BCBAs.', medicaidNote: 'Washington Apple Health (Medicaid): 60–90 days. Provider enrollment via ProviderOne portal.' },
+  Other: { name: 'Your State', llcUrl: 'https://www.irs.gov/businesses/small-businesses-self-employed/limited-liability-company-llc', llcFee: 'Varies ($50–$500)', llcTime: 'Varies (1–10 business days)', llcNote: 'Check your Secretary of State website for state-specific LLC requirements. Some states require a PLLC designation for licensed professionals.', medicaidNote: 'Contact your state Medicaid agency directly. Credentialing timelines vary 60–120 days.' },
+};
+
+// ── GENERATE CHECKLIST ──
+function generateChecklist() {
+  const state = document.getElementById('state').value;
+  const bcba = document.getElementById('bcbaName').value || 'Your Practice';
+  const practice = document.getElementById('practiceName').value || 'Your Practice LLC';
+  const setting = document.getElementById('setting').value;
+  const rbtCount = document.getElementById('rbtCount').value;
+  const payerSelect = document.getElementById('payers');
+  const payers = Array.from(payerSelect.selectedOptions).map(o => o.value);
+
+  if (!state) { alert('Please select your operating state first.'); return; }
+
+  const sd = stateData[state];
+
+  document.getElementById('checklist-headline').textContent =
+    `${bcba ? bcba.split(',')[0] + ' · ' : ''}${sd.name} Launch Plan`;
+
+  const phases = [
+    {
+      label: '📋 Phase 1 — Legal Entity Formation',
+      items: [
+        { title: `File your ${state === 'TX' ? 'PLLC' : 'LLC'} with the ${sd.name} Secretary of State`, detail: `${sd.llcNote} Fee: ${sd.llcFee} · Processing: ${sd.llcTime}`, tag: 'bcba', link: sd.llcUrl, linkText: `→ ${sd.name} SOS Filing Portal` },
+        { title: 'Appoint a registered agent', detail: 'Required in most states. Can be yourself (if you have a physical address in the state) or a service like Northwest Registered Agent (~$39/yr).', tag: 'bcba' },
+        { title: 'Draft your Operating Agreement', detail: 'Not required in all states but strongly recommended. Outlines ownership, management, and profit distribution.', tag: 'bcba' },
+        { title: 'Confirm LLC name availability', detail: `Search the ${sd.name} SOS business name database before filing to avoid rejection.`, tag: 'bcba', link: sd.llcUrl, linkText: '→ Name search' },
+      ]
+    },
+    {
+      label: '🏛 Phase 2 — Federal Registration',
+      items: [
+        { title: 'Obtain your EIN (Employer Identification Number)', detail: 'Free and instant online. Required before you can open a business bank account, hire staff, or enroll with payers. Apply directly on the IRS website.', tag: 'bcba', link: 'https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online', linkText: '→ IRS EIN Online Application (free, instant)', alpaca: 'Share EIN with your Alpaca CSL immediately — required to set up payroll' },
+        { title: 'Confirm your LLC filing is complete before applying for EIN', detail: 'The IRS will ask for your legal entity name and state of formation. Have your LLC approval letter ready.', tag: 'bcba' },
+      ]
+    },
+    {
+      label: '🏦 Phase 3 — Banking',
+      items: [
+        { title: 'Open a dedicated business bank account', detail: 'Never mix personal and business finances. Recommended: Relay (no fees, built for small business), Mercury, or a local credit union. Requires: LLC formation docs + EIN.', tag: 'bcba', alpaca: 'Share bank routing & account number with Alpaca for net revenue deposits' },
+      ]
+    },
+    {
+      label: '🛡 Phase 4 — Insurance & Liability',
+      items: [
+        { title: 'Obtain Professional Liability Insurance (Malpractice)', detail: 'Required before most payers will credential you. Target minimum: $1M per occurrence / $3M aggregate. BCBA-specific carriers: HPSO (hpso.com) or CPH & Associates (cphins.com). Typical cost: $400–$900/year.', tag: 'bcba', link: 'https://www.hpso.com', linkText: '→ HPSO · BCBA Coverage' },
+        { title: setting === 'clinic' || setting === 'hybrid' ? 'Obtain General Liability Insurance (required for clinic setting)' : 'Consider General Liability Insurance (optional for in-home)', detail: setting === 'clinic' || setting === 'hybrid' ? 'Clinic-based providers need GL coverage for the physical space. $1M/$2M typical. Often bundled with professional liability.' : 'In-home providers may be covered under the family\'s homeowner policy, but a GL policy adds protection. Check with your carrier.', tag: 'bcba' },
+      ]
+    },
+    {
+      label: '🏥 Phase 5 — Credentialing Prereqs',
+      items: [
+        { title: 'Apply for NPI Type 2 (Organizational NPI)', detail: 'Free and typically processes in 1–2 business days. You need your LLC name and EIN to complete the application. This is separate from your NPI Type 1 (individual).', tag: 'bcba', link: 'https://nppes.cms.hhs.gov/', linkText: '→ NPPES NPI Application (free)', alpaca: 'Share NPI Type 2 with Alpaca — required to begin credentialing on your behalf' },
+        { title: 'Create or update your CAQH profile', detail: 'Most commercial payers require a CAQH profile before credentialing. Create at proview.caqh.org. Keep it updated — credentials expire.', tag: 'bcba', link: 'https://proview.caqh.org/pr/login', linkText: '→ CAQH ProView' },
+        payers.includes('Medicaid') ? { title: `${sd.name} Medicaid Enrollment`, detail: sd.medicaidNote, tag: 'both', alpaca: 'Alpaca will submit your Medicaid enrollment application — share NPI 2 and EIN' } : null,
+        { title: 'Submit credentialing application to Alpaca', detail: 'Share your NPI 2, EIN, CAQH ID, malpractice certificate, and payer list with your Clinic Success Lead. Alpaca manages credentialing from this point.', tag: 'alpaca', alpaca: 'This is the Alpaca handoff point — CSL takes over all payer credentialing' },
+      ].filter(Boolean)
+    },
+    {
+      label: `👤 Phase 6 — First RBT Setup (${rbtCount} hire${rbtCount !== '1' ? 's' : ''} planned)`,
+      items: [
+        { title: 'Choose employment structure: W-2 Employee or 1099 Contractor', detail: 'W-2 is more common and recommended for ABA (RBTs work set hours under BCBA supervision). 1099 carries misclassification risk if hours are fixed. Alpaca\'s payroll handles W-2 RBTs directly.', tag: 'bcba' },
+        { title: 'Prepare your RBT offer letter or contractor agreement', detail: 'Must include: compensation, hours, supervision commitment (5% of monthly hours per BACB), HIPAA acknowledgment, and at-will language. Use the templates in the Alpaca Founder Copilot.', tag: 'bcba', alpaca: 'Once offer is accepted, add RBT to Alpaca payroll — Alpaca handles payroll regardless of insurance timing' },
+        { title: 'Add new RBT to Alpaca payroll system', detail: 'Your CSL will walk you through this. Required before your RBT\'s first day. Alpaca guarantees on-time pay regardless of insurance reimbursement status.', tag: 'alpaca', alpaca: 'Alpaca handles payroll — your RBT is paid bi-weekly guaranteed' },
+      ]
+    },
+  ];
+
+  let html = '';
+  phases.forEach(phase => {
+    html += `<div class="checklist-phase"><div class="phase-label">${phase.label}</div>`;
+    phase.items.forEach(item => {
+      const tagHtml = item.tag === 'alpaca' ? '<span class="ci-tag tag-alpaca">Alpaca leads</span>' :
+                      item.tag === 'bcba'   ? '<span class="ci-tag tag-bcba">You do this</span>' :
+                                             '<span class="ci-tag tag-bcba">You + Alpaca</span>';
+      const linkHtml = item.link ? `<a href="${item.link}" target="_blank" class="ci-link">${item.linkText}</a>` : '';
+      const alpacaHtml = item.alpaca ? `<div style="margin-top:6px" class="ai-note">🤖 <strong>Alpaca data point:</strong> ${item.alpaca}</div>` : '';
+      html += `
+        <div class="checklist-item-gen">
+          <input type="checkbox">
+          <div class="ci-body">
+            <div class="ci-title">${item.title}</div>
+            <div class="ci-detail">${item.detail}</div>
+            <div class="ci-meta">${tagHtml}</div>
+            ${linkHtml}${alpacaHtml}
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  });
+
+  document.getElementById('checklist-body').innerHTML = html;
+  document.getElementById('checklist-output').classList.add('visible');
+  document.getElementById('checklist-output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── COPY PROMPT ──
+function copyPrompt() {
+  const text = document.getElementById('system-prompt-display').innerText.replace('Copy\n','');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('#system-prompt-display .copy-btn');
+    btn.textContent = '✓ Copied'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── TRACKER DATA ──
+const trackerTasks = [
+  { id:1, phase:'Legal', task:'Confirm LLC name availability', detail:'Search Secretary of State database before filing — rejected names delay everything.', owner:'bcba', alpaca:'', status:'todo' },
+  { id:2, phase:'Legal', task:'File LLC / PLLC with Secretary of State', detail:'Online filing recommended. Have your intended practice name and registered agent info ready.', owner:'bcba', alpaca:'', status:'todo' },
+  { id:3, phase:'Legal', task:'Obtain Operating Agreement', detail:'Required in some states, best practice everywhere. Defines ownership and management structure.', owner:'bcba', alpaca:'', status:'todo' },
+  { id:4, phase:'Federal', task:'Apply for EIN (Employer Identification Number)', detail:'IRS online application — free and instant. Required before bank account or payroll.', owner:'bcba', alpaca:'Share EIN with CSL → triggers Alpaca payroll setup', status:'todo' },
+  { id:5, phase:'Banking', task:'Open business bank account', detail:'Requires LLC docs + EIN. Keep separate from personal finances.', owner:'bcba', alpaca:'Share routing & account number → Alpaca deposits net revenue here', status:'todo' },
+  { id:6, phase:'Insurance', task:'Obtain Professional Liability Insurance', detail:'$1M/$3M minimum. BCBA-specific: HPSO or CPH & Associates. Required by most payers before credentialing.', owner:'bcba', alpaca:'Upload certificate to Alpaca credentialing file', status:'todo' },
+  { id:7, phase:'Insurance', task:'Obtain General Liability Insurance (if clinic/hybrid)', detail:'Required for physical clinic space. Can bundle with malpractice.', owner:'bcba', alpaca:'', status:'todo' },
+  { id:8, phase:'Credentialing', task:'Apply for NPI Type 2 (Organizational)', detail:'Free at NPPES. ~2 business days. Requires LLC name and EIN.', owner:'bcba', alpaca:'Share NPI 2 → Alpaca begins payer credentialing on your behalf', status:'todo' },
+  { id:9, phase:'Credentialing', task:'Create or update CAQH ProView profile', detail:'Required by most commercial payers. Keep updated — credentials expire.', owner:'bcba', alpaca:'Share CAQH ID → Alpaca syncs credentialing status', status:'todo' },
+  { id:10, phase:'Credentialing', task:'Submit credentialing packet to Alpaca', detail:'NPI 2, EIN, CAQH ID, malpractice cert, payer list. Alpaca takes it from here.', owner:'both', alpaca:'Alpaca submits to all target payers and tracks status', status:'todo' },
+  { id:11, phase:'Credentialing', task:'Medicaid enrollment (state-specific)', detail:'Timeline: 60–120 days. Must have NPI 2 and EIN before applying.', owner:'both', alpaca:'Alpaca submits Medicaid enrollment — share NPI 2 and EIN first', status:'todo' },
+  { id:12, phase:'Staffing', task:'Decide employment structure (W-2 vs. 1099) for RBTs', detail:'W-2 recommended for ABA. Alpaca payroll handles W-2 staff directly.', owner:'bcba', alpaca:'', status:'todo' },
+  { id:13, phase:'Staffing', task:'Prepare RBT offer letter or contractor agreement', detail:'Must include: pay, hours, supervision commitment (5% of monthly hours), HIPAA clause, at-will language.', owner:'bcba', alpaca:'', status:'todo' },
+  { id:14, phase:'Staffing', task:'Add first RBT to Alpaca payroll system', detail:'CSL walks you through this. Required before RBT\'s first day. Alpaca guarantees bi-weekly pay.', owner:'alpaca', alpaca:'Alpaca handles payroll — RBT paid on schedule regardless of insurance timing', status:'todo' },
+];
+
+function renderTracker(filter = 'all') {
+  const tbody = document.getElementById('tracker-body');
+  let html = '';
+  let lastPhase = '';
+
+  trackerTasks.forEach(t => {
+    if (filter !== 'all' && t.status !== filter) return;
+
+    if (t.phase !== lastPhase) {
+      const phaseColor = t.phase === 'Legal' ? '#1E40AF' : t.phase === 'Federal' ? '#065F46' : t.phase === 'Banking' ? '#92400E' : t.phase === 'Insurance' ? '#991B1B' : t.phase === 'Credentialing' ? '#4C1D95' : '#1A3C34';
+      html += `<tr><td colspan="5" style="background:${phaseColor};color:white;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:7px 14px">${t.phase}</td></tr>`;
+      lastPhase = t.phase;
+    }
+
+    const statusClass = t.status === 'done' ? 'status-done' : t.status === 'doing' ? 'status-doing' : 'status-todo';
+    const statusLabel = t.status === 'done' ? '✓ Done' : t.status === 'doing' ? '⋯ In progress' : 'To do';
+    const ownerTag = t.owner === 'alpaca' ? '<span class="owner-tag owner-alpaca">Alpaca</span>' : t.owner === 'bcba' ? '<span class="owner-tag owner-bcba">You (BCBA)</span>' : '<span class="owner-tag owner-both">Both</span>';
+    const alpacaCell = t.alpaca ? `<div class="ai-note">🤖 ${t.alpaca}</div>` : '<span style="color:var(--g400);font-size:12px">—</span>';
+
+    html += `
+      <tr id="trow-${t.id}">
+        <td style="text-align:center;padding:10px 8px"><input type="checkbox" ${t.status === 'done' ? 'checked' : ''} onchange="toggleTask(${t.id}, this)" style="width:15px;height:15px;accent-color:var(--p0);cursor:pointer"></td>
+        <td>
+          <div class="task-name" style="${t.status === 'done' ? 'text-decoration:line-through;color:var(--g400)' : ''}">${t.task}</div>
+          <div class="task-detail-tracker">${t.detail}</div>
+        </td>
+        <td>${ownerTag}</td>
+        <td><button class="status-pill ${statusClass}" onclick="cycleStatus(${t.id})">${statusLabel}</button></td>
+        <td>${alpacaCell}</td>
+      </tr>`;
+  });
+
+  tbody.innerHTML = html;
+  updateProgress();
+}
+
+function toggleTask(id, cb) {
+  const task = trackerTasks.find(t => t.id === id);
+  task.status = cb.checked ? 'done' : 'todo';
+  renderTracker(document.getElementById('filterStatus').value);
+}
+
+function cycleStatus(id) {
+  const task = trackerTasks.find(t => t.id === id);
+  task.status = task.status === 'todo' ? 'doing' : task.status === 'doing' ? 'done' : 'todo';
+  renderTracker(document.getElementById('filterStatus').value);
+}
+
+function filterTracker() {
+  renderTracker(document.getElementById('filterStatus').value);
+}
+
+function resetTracker() {
+  trackerTasks.forEach(t => t.status = 'todo');
+  document.getElementById('filterStatus').value = 'all';
+  renderTracker();
+}
+
+function updateProgress() {
+  const done = trackerTasks.filter(t => t.status === 'done').length;
+  const total = trackerTasks.length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById('tracker-progress-bar').style.width = pct + '%';
+  document.getElementById('tracker-progress-label').textContent = `${done} of ${total} complete (${pct}%)`;
+}
+
+// ── INIT ──
+renderTracker();
+</script>
+</body>
+</html>

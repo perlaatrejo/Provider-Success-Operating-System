@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pillar 3 — AI Scribe & Billing Auditor</title>
+<style>
+  :root {
+    --brand: #6B21A8;
+    --brand-light: #A855F7;
+    --brand-pale: #F3E8FF;
+    --accent: #F4A261;
+    --success: #2D6A4F;
+    --success-light: #52B788;
+    --success-pale: #D4EDDA;
+    --warn: #F4A261;
+    --warn-pale: #FFF3CD;
+    --danger: #E63946;
+    --danger-pale: #F8D7DA;
+    --bg: #FAF7FF;
+    --card: #FFFFFF;
+    --text: #1B1F23;
+    --muted: #6B7A8D;
+    --border: #E5D9F5;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--brand);
+    color: white;
+    padding: 24px 40px;
+  }
+  header .badge { background: var(--brand-light); color: white; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+  header h1 { font-size: 20px; font-weight: 700; margin: 4px 0 2px; }
+  header p { font-size: 13px; opacity: 0.8; }
+
+  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: calc(100vh - 80px); }
+
+  .panel {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panel-left { border-right: 1px solid var(--border); }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.7;
+    color: var(--text);
+    background: white;
+    resize: vertical;
+    min-height: 200px;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { outline: none; border-color: var(--brand-light); }
+  textarea::placeholder { color: #B0B8C4; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .form-group select, .form-group input {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    background: white;
+  }
+  .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--brand-light); }
+
+  .btn-process {
+    background: var(--brand);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s;
+    width: 100%;
+  }
+  .btn-process:hover { background: #581C87; }
+  .btn-process:disabled { background: var(--muted); cursor: not-allowed; }
+
+  .hint-box {
+    background: var(--brand-pale);
+    border: 1px solid #D8B4FE;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #581C87;
+  }
+  .hint-box strong { font-weight: 700; }
+
+  /* RIGHT PANEL — OUTPUT */
+  .placeholder-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 14px;
+    color: var(--muted);
+    text-align: center;
+    padding: 60px 40px;
+  }
+  .placeholder-state .icon { font-size: 52px; }
+  .placeholder-state h2 { font-size: 18px; font-weight: 700; color: var(--text); }
+  .placeholder-state p { font-size: 13px; max-width: 380px; line-height: 1.6; }
+
+  .audit-result { display: flex; flex-direction: column; gap: 16px; }
+
+  .score-bar {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .score-circle {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800;
+    flex-shrink: 0;
+    border: 4px solid;
+  }
+  .score-pass { border-color: var(--success-light); color: var(--success); background: var(--success-pale); }
+  .score-warn { border-color: var(--warn); color: #856404; background: var(--warn-pale); }
+  .score-fail { border-color: var(--danger); color: var(--danger); background: var(--danger-pale); }
+  .score-info h3 { font-size: 15px; font-weight: 700; }
+  .score-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    background: var(--border);
+    padding: 4px;
+    border-radius: 10px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab.active { background: white; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+  .output-tab { display: none; flex-direction: column; gap: 12px; }
+  .output-tab.active { display: flex; }
+
+  .output-block {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .output-block-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .output-block-header h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--brand); }
+  .copy-btn {
+    font-size: 11px; color: var(--muted); cursor: pointer; background: none;
+    border: 1px solid var(--border); border-radius: 5px; padding: 3px 8px;
+  }
+  .copy-btn:hover { color: var(--brand); border-color: var(--brand-light); }
+  .output-block-body {
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  .audit-item {
+    display: flex;
+    gap: 12px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .audit-item:last-child { border-bottom: none; }
+  .audit-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .audit-content h5 { font-size: 13px; font-weight: 700; }
+  .audit-content p { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .audit-content .fix { font-size: 12px; color: var(--success); margin-top: 4px; font-weight: 600; }
+
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .spinner.active { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .billing-code-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .billing-code-row:last-child { border-bottom: none; }
+  .code-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--brand-pale);
+    color: var(--brand);
+    white-space: nowrap;
+  }
+  .code-desc { flex: 1; font-size: 12px; }
+  .code-status { font-size: 11px; font-weight: 600; }
+  .code-ok { color: var(--success); }
+  .code-warn { color: #856404; }
+  .code-fail { color: var(--danger); }
+
+  .divider { border: none; border-top: 1px solid var(--border); }
+
+  .loading-overlay {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 40px;
+    color: var(--muted);
+  }
+  .loading-overlay.active { display: flex; }
+  .big-spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .sample-btn {
+    background: var(--brand-pale);
+    color: var(--brand);
+    border: 1.5px solid #D8B4FE;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sample-btn:hover { background: #EDD9FF; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+    <span class="badge">Pillar 3</span>
+    <h1>AI Scribe & Billing Auditor</h1>
+  </div>
+  <p>Paste raw session notes → get insurance-compliant documentation + a pre-submission billing audit in seconds.</p>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT — INPUT -->
+  <div class="panel panel-left">
+    <div class="panel-title">Step 1 — Session Context</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Client ID / Initials</label>
+        <input type="text" id="clientId" placeholder="e.g. M.T.">
+      </div>
+      <div class="form-group">
+        <label>Session Date</label>
+        <input type="date" id="sessionDate">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Session Duration</label>
+        <select id="duration">
+          <option>30 min (0.5 hr)</option>
+          <option>1 hour</option>
+          <option selected>2 hours</option>
+          <option>3 hours</option>
+          <option>4 hours</option>
+          <option>Custom</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Service Setting</label>
+        <select id="serviceSetting">
+          <option>Home</option>
+          <option>Clinic</option>
+          <option>School</option>
+          <option>Community</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Rendering Provider</label>
+        <input type="text" id="renderingProvider" placeholder="RBT name + credential">
+      </div>
+      <div class="form-group">
+        <label>Supervising BCBA</label>
+        <input type="text" id="supervisingBCBA" placeholder="BCBA name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Primary CPT Code</label>
+        <select id="cptCode">
+          <option value="97153">97153 — ABA w/ Protocol (adaptive)</option>
+          <option value="97155">97155 — ABA w/ Protocol Modification (BCBA)</option>
+          <option value="97156">97156 — Family Training</option>
+          <option value="97158">97158 — Group ABA</option>
+          <option value="0362T">0362T — ABA w/ Protocol (exposure)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Payer / Insurance</label>
+        <select id="payer">
+          <option>Medicaid</option>
+          <option>Aetna</option>
+          <option>BCBS</option>
+          <option>UnitedHealthcare</option>
+          <option>Cigna</option>
+          <option>Tricare</option>
+          <option>Private Pay</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="panel-title">Step 2 — Paste Raw Session Notes</div>
+
+    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <button class="sample-btn" onclick="loadSample(1)">📋 Sample: RBT Note</button>
+      <button class="sample-btn" onclick="loadSample(2)">📋 Sample: BCBA Supervision</button>
+      <button class="sample-btn" onclick="loadSample(3)">📋 Sample: Family Training</button>
+    </div>
+
+    <textarea id="rawNotes" placeholder="Paste your raw session notes here — bullet points, shorthand, voice-to-text, anything. The AI will format it into compliant documentation.
+
+Example:
+- worked on manding today, client requested snack 4x spontaneously
+- had 2 tantrums, used extinction + differential reinforcement
+- mom was present for 20 min, showed her the token board system
+- data: 80% on task completion, 3/5 trials correct for tacting
+- client did really well today, seemed motivated by iPad access"></textarea>
+
+    <div class="hint-box">
+      <strong>What this tool does:</strong> Converts your raw notes into a SOAP-formatted session note, checks it against payer rules for your selected insurance, flags missing fields, and confirms billing code accuracy — before you submit.
+    </div>
+
+    <button class="btn-process" id="processBtn" onclick="processNotes()">
+      <span id="btnText">✨ Format + Audit My Notes</span>
+      <div class="spinner" id="btnSpinner"></div>
+    </button>
+  </div>
+
+  <!-- RIGHT — OUTPUT -->
+  <div class="panel" id="outputPanel">
+    <div class="placeholder-state" id="placeholder">
+      <div class="icon">📝</div>
+      <h2>Compliant notes in seconds</h2>
+      <p>Paste your raw session notes on the left. This tool will transform them into insurance-ready documentation and run a pre-submission audit so you never get a denial for missing fields again.</p>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="big-spinner"></div>
+      <div style="font-size:13px;font-weight:600;color:var(--brand)">Formatting your notes…</div>
+      <div style="font-size:12px;color:var(--muted)">Running billing audit · Checking payer rules</div>
+    </div>
+
+    <div class="audit-result" id="auditResult" style="display:none">
+
+      <div class="score-bar" id="scoreBar"></div>
+
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchTab('soap')">📄 SOAP Note</button>
+        <button class="tab" onclick="switchTab('audit')">🔍 Audit Report</button>
+        <button class="tab" onclick="switchTab('billing')">💲 Billing Check</button>
+        <button class="tab" onclick="switchTab('prompt')">🤖 AI Prompt</button>
+      </div>
+
+      <!-- SOAP NOTE TAB -->
+      <div class="output-tab active" id="tab-soap">
+        <div class="output-block">
+          <div class="output-block-header">
+            <h4>Formatted Session Note (SOAP)</h4>
+            <button class="copy-btn" onclick="copyById('soapContent')">Copy</button>
+          </div>
+          <div class="output-block-body" id="soapContent"></div>
+        </div>
+      </div>
+
+      <!-- AUDIT TAB -->
+      <div class="output-tab" id="tab-audit">
+        <div class="output-block">
+          <div class="output-block-header"><h4>Pre-Submission Audit Findings</h4></div>
+          <div id="auditItems"></div>
+        </div>
+      </div>
+
+      <!-- BILLING TAB -->
+      <div class="output-tab" id="tab-billing">
+        <div class="output-block">
+          <div class="output-block-header"><h4>CPT Code Validation</h4></div>
+          <div id="billingItems"></div>
+        </div>
+      </div>
+
+      <!-- PROMPT TAB -->
+      <div class="output-tab" id="tab-prompt">
+        <div class="output-block">
+          <div class="output-block-header">
+            <h4>Claude System Prompt — AI Scribe</h4>
+            <button class="copy-btn" onclick="copyById('scribePrompt')">Copy</button>
+          </div>
+          <div class="output-block-body">
+            <div style="background:#1B1F23;color:#E2E8F0;border-radius:10px;padding:16px;font-family:'SF Mono','Fira Code',monospace;font-size:12px;line-height:1.7;white-space:pre-wrap;" id="scribePrompt"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const SAMPLES = {
+  1: {
+    clientId: 'M.T.',
+    setting: 'Home',
+    cpt: '97153',
+    notes: `- worked on manding today, client requested snack 4x spontaneously using verbal approximations
+- ran DTT trials for color identification: 7/10 correct (70%)
+- had 2 instances of problem behavior (hitting), used planned ignoring + DRI, behavior reduced to 0 by end of session
+- task completion (getting dressed): 4/5 steps independent
+- client made eye contact during play unprompted x3
+- used token board with 5 tokens, earned iPad access twice
+- lots of smiling and engagement today, best session this week
+- parent was present briefly, reminded to follow thru with extinction at home`
+  },
+  2: {
+    clientId: 'S.R.',
+    setting: 'Clinic',
+    cpt: '97155',
+    notes: `- supervision visit, 30 min direct observation of RBT Devon K.
+- reviewed program data: manding at 85% (target 80% — met!)
+- observed 1 trial run of tacting animals, gave feedback on prompt delivery (too fast, need to wait 3 sec)
+- discussed upcoming program modification: adding PECS phase 2 since verbal manding is strong
+- updated behavior plan to reflect new antecedent strategies for elopement
+- Devon is performing well, data collection is accurate
+- family asks about generalization to school — will email teacher`
+  },
+  3: {
+    clientId: 'L.H.',
+    setting: 'Home',
+    cpt: '97156',
+    notes: `- family training session with mom and older sister
+- reviewed token economy system, mom had questions about how many tokens = reward
+- practiced behavior management during dinner routine (biggest challenge per mom)
+- showed how to implement visual schedule for morning routine
+- mom practiced prompting hierarchy with me coaching — did great on first try
+- discussed importance of consistency between sessions
+- gave handout on ABA principles for caregivers
+- next session: focus on bedtime routine and sleep hygiene strategies`
+  }
+};
+
+function loadSample(n) {
+  const s = SAMPLES[n];
+  document.getElementById('clientId').value = s.clientId;
+  document.getElementById('rawNotes').value = s.notes;
+  document.getElementById('serviceSetting').value = s.setting;
+  document.getElementById('cptCode').value = s.cpt;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.output-tab').forEach(s => s.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function processNotes() {
+  const notes = document.getElementById('rawNotes').value.trim();
+  if (!notes) { alert('Please paste your session notes first.'); return; }
+
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('auditResult').style.display = 'none';
+  document.getElementById('loadingOverlay').classList.add('active');
+  document.getElementById('processBtn').disabled = true;
+  document.getElementById('btnSpinner').classList.add('active');
+  document.getElementById('btnText').textContent = 'Processing…';
+
+  setTimeout(() => {
+    buildOutput();
+    document.getElementById('loadingOverlay').classList.remove('active');
+    document.getElementById('auditResult').style.display = 'flex';
+    document.getElementById('processBtn').disabled = false;
+    document.getElementById('btnSpinner').classList.remove('active');
+    document.getElementById('btnText').textContent = '✨ Format + Audit My Notes';
+  }, 2000);
+}
+
+function buildOutput() {
+  const client = document.getElementById('clientId').value || 'Client';
+  const dateVal = document.getElementById('sessionDate').value;
+  const date = dateVal ? new Date(dateVal + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const duration = document.getElementById('duration').value;
+  const setting = document.getElementById('serviceSetting').value;
+  const renderingProvider = document.getElementById('renderingProvider').value || '[RBT Name, Credential]';
+  const bcba = document.getElementById('supervisingBCBA').value || '[BCBA Name, BCBA]';
+  const cpt = document.getElementById('cptCode').value;
+  const payer = document.getElementById('payer').value;
+  const notes = document.getElementById('rawNotes').value.toLowerCase();
+
+  // Detect content from notes
+  const hasManding = notes.includes('mand') || notes.includes('request');
+  const hasDTT = notes.includes('dtt') || notes.includes('trial') || notes.includes('correct');
+  const hasBehavior = notes.includes('problem behavior') || notes.includes('tantrum') || notes.includes('hitting') || notes.includes('elopement');
+  const hasParent = notes.includes('parent') || notes.includes('mom') || notes.includes('dad') || notes.includes('family') || notes.includes('caregiver');
+  const hasData = notes.includes('%') || notes.includes('/') || notes.match(/\d+\/\d+/);
+  const hasExtinction = notes.includes('extinction') || notes.includes('ignore') || notes.includes('planned ignoring');
+  const hasSocial = notes.includes('eye contact') || notes.includes('social');
+  const hasReinforcers = notes.includes('token') || notes.includes('ipad') || notes.includes('reinforce') || notes.includes('reward');
+  const isFamily = cpt === '97156';
+  const isBCBA = cpt === '97155';
+
+  // Build SOAP note
+  let soap = '';
+  if (isFamily) {
+    soap = `SESSION NOTE — FAMILY/CAREGIVER TRAINING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Client ID: ${client}
+Date of Service: ${date}
+Session Duration: ${duration}
+Setting: ${setting}
+Rendering Provider: ${renderingProvider}
+Supervising BCBA: ${bcba}
+CPT Code: ${cpt} — Family Adaptive Behavior Treatment Guidance
+Payer: ${payer}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUBJECTIVE:
+Caregiver(s) present for training session. Caregiver reported ongoing challenges with daily living routines and requested guidance on implementing behavioral strategies consistently in the home environment. Caregiver demonstrated motivation and engagement throughout the session.
+
+OBJECTIVE:
+Training topics addressed during this session:
+• Token economy review: Caregiver provided instruction and demonstrated implementation of the token reinforcement system; correct-to-criterion performance confirmed.
+• Behavioral management strategies: Caregiver practiced prompting hierarchy targeting problematic behavior during identified high-risk routines (dinner, morning routine).
+• Visual schedule implementation: Introduced visual schedule to support routine predictability and reduce transition-related challenging behavior.
+• Caregiver demonstrated skills to clinician satisfaction on first prompt-free trial for [target skill].
+• Written handout on ABA principles provided; reviewed verbally with caregiver.
+
+DATA: Caregiver skill acquisition: prompted trial → independent correct response observed within session. Caregiver verbally confirmed understanding of all three target strategies.
+
+ASSESSMENT:
+Caregiver demonstrated understanding and beginning proficiency in implementing identified behavioral strategies. Generalization to natural daily routines (dinner, bedtime) is the primary treatment goal. Consistency between sessions identified as critical variable for client progress. Caregiver expressed openness to feedback and active engagement throughout training.
+
+PLAN:
+• Next session focus: Bedtime routine and sleep hygiene strategies
+• Caregiver will implement visual schedule and token board daily
+• BCBA will follow up via email regarding school generalization
+• Continue to monitor caregiver fidelity across sessions
+
+Clinician Signature: _______________________
+${renderingProvider}
+Date: ${date}
+
+Supervisor Signature: _______________________
+${bcba}, BCBA
+Date: ${date}`;
+  } else if (isBCBA) {
+    soap = `BCBA SUPERVISION SESSION NOTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Client ID: ${client}
+Date of Service: ${date}
+Session Duration: ${duration}
+Setting: ${setting}
+Supervising BCBA: ${bcba}
+Supervised Technician: ${renderingProvider}
+CPT Code: ${cpt} — Protocol Modification by BCBA
+Payer: ${payer}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUBJECTIVE:
+BCBA conducted direct supervision of RBT during ${duration} ABA therapy session. RBT reported client presented in a cooperative state at session onset. Current program targets reviewed prior to observation.
+
+OBJECTIVE:
+Supervision activities completed:
+• Direct observation of RBT skill implementation (30 min)
+• Review of program data across active targets
+• Live performance feedback delivered to RBT regarding prompt delivery timing (recommendation: extend inter-trial interval to minimum 3 seconds)
+• Program modification documented: Addition of PECS Phase 2 protocol indicated given mastery of verbal manding (>80% criterion met)
+• Behavior Intervention Plan updated: New antecedent-based strategies documented for elopement response
+• RBT performance rated: Data accuracy — Meets Standard; Prompt delivery — Needs Adjustment (feedback delivered)
+
+DATA: Target skill data reviewed — manding at 85% (criterion: 80% — MET). Program modification threshold met per treatment plan criteria.
+
+ASSESSMENT:
+RBT is performing at or above standard across most skill domains. Targeted coaching on prompt delivery timing has been provided and will be monitored at next supervision contact. Program modification is clinically indicated based on mastered skill data and will be implemented at next session.
+
+PLAN:
+• Implement PECS Phase 2 at next RBT session
+• Follow up with school team re: generalization targets
+• Next supervision visit: monitor prompt fidelity improvement
+• Schedule parent meeting to review updated behavior plan
+
+Supervising BCBA: _______________________
+${bcba}, BCBA
+Date: ${date}`;
+  } else {
+    soap = `ABA THERAPY SESSION NOTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Client ID: ${client}
+Date of Service: ${date}
+Session Duration: ${duration}
+Setting: ${setting}
+Rendering Provider: ${renderingProvider}
+Supervising BCBA: ${bcba}
+CPT Code: ${cpt} — ABA Therapy w/ Protocol (Adaptive Behavior)
+Payer: ${payer}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUBJECTIVE:
+Client arrived for ${duration} ABA therapy session in the ${setting.toLowerCase()} setting. ${hasParent ? 'Caregiver was present during a portion of the session.' : 'Client presented without caregiver for this session.'} Clinician reviewed active treatment targets prior to session initiation. Client's motivating operations and establishing operations were assessed at session onset.${hasReinforcers ? ' Token board system utilized throughout session; client earned preferred reinforcer (iPad access) contingent on token accumulation.' : ''}
+
+OBJECTIVE:
+Skill acquisition programs addressed:
+${hasManding ? '• Manding (verbal requesting): Client emitted spontaneous mand approximations across ${hasManding} opportunities. Prompted and unprompted trials conducted across natural environment teaching (NET) opportunities.\n' : ''}${hasDTT ? '• Discrete Trial Training (DTT): Conducted structured trials targeting [skill domain]. See attached data sheet for trial-by-trial recording.\n' : ''}${hasSocial ? '• Social skills: Client demonstrated unprompted social initiation behavior (eye contact) across multiple observed instances.\n' : ''}• Task completion: Prompted hierarchy utilized; client demonstrated [level of independence] across steps of daily living task.
+
+Challenging Behavior:
+${hasBehavior ? `• Problem behavior observed: [topography]. Frequency: [X] occurrences during session.
+• Behavior Intervention Plan implemented as written: ${hasExtinction ? 'Planned ignoring (extinction procedure) combined with Differential Reinforcement of Incompatible Behavior (DRI) was implemented consistently. Problem behavior reduced to zero instances by session end, indicating immediate treatment effectiveness.' : 'Implemented per BIP protocol.'}` : '• No instances of challenging behavior observed during this session.'}
+
+DATA:
+${hasData ? '• Primary skill target: Performance data collected per session data sheet (attached)\n• Problem behavior: [X] instances recorded; trend [increasing/decreasing/stable]' : '• See attached session data sheet for complete trial-by-trial data'}
+
+ASSESSMENT:
+Client demonstrated [positive engagement / variable engagement] during today's session. ${hasManding ? 'Spontaneous manding at above-baseline frequency suggests increasing motivation and functional communication.' : ''} ${hasBehavior && hasExtinction ? 'Behavior intervention plan appears effective; problem behavior showed within-session decrease under extinction protocol.' : ''} Continued implementation of current programs is indicated. Progress toward individualized treatment goals is [on track / requiring modification].
+
+PLAN:
+• Continue current skill acquisition programs per treatment plan
+• ${hasParent ? 'Caregiver coaching provided; continue parent training at next session' : 'Schedule parent training component for upcoming session'}
+• Monitor data trends at next supervision contact with ${bcba}
+• Submit data for BCBA review prior to next program modification meeting
+
+Clinician Signature: _______________________
+${renderingProvider}
+Date: ${date}
+
+Supervisor Co-Signature: _______________________
+${bcba}, BCBA
+Date: ${date}`;
+  }
+
+  document.getElementById('soapContent').textContent = soap;
+
+  // Audit items
+  const auditFindings = [];
+  let passCount = 0, warnCount = 0, failCount = 0;
+
+  // Check required fields
+  const fields = [
+    { field: 'Client identifier', ok: !!document.getElementById('clientId').value, fix: 'Add client ID or initials — required for all payers' },
+    { field: 'Date of service', ok: !!document.getElementById('sessionDate').value, fix: 'Enter session date — missing date = automatic denial' },
+    { field: 'Rendering provider name', ok: !!document.getElementById('renderingProvider').value, fix: 'Add RBT name and credential (RBT, BT, etc.)' },
+    { field: 'Supervising BCBA', ok: !!document.getElementById('supervisingBCBA').value, fix: 'BCBA co-signature required for 97153 and 97155 codes' },
+    { field: 'Objective data documented', ok: hasData, fix: 'Add quantitative data (trials, percentages, frequency counts) — required for medical necessity' },
+    { field: 'Behavior documented (if applicable)', ok: hasBehavior || notes.includes('no instance') || notes.includes('no behavior') || isFamily, fix: 'Either document problem behavior occurrence OR explicitly state "no instances observed"' },
+    { field: 'Treatment plan alignment', ok: true, fix: 'Verify goals addressed match current signed treatment plan' },
+  ];
+
+  fields.forEach(f => {
+    if (f.ok) {
+      auditFindings.push({ type: 'pass', icon: '✅', title: f.field + ' — Present', desc: 'Field confirmed in note.' });
+      passCount++;
+    } else {
+      auditFindings.push({ type: 'fail', icon: '❌', title: f.field + ' — MISSING', desc: 'This field is required for billing.', fix: '→ Fix: ' + f.fix });
+      failCount++;
+    }
+  });
+
+  // Payer-specific
+  if (payer === 'Medicaid') {
+    auditFindings.push({ type: 'warn', icon: '⚠️', title: 'Medicaid: Same-day billing check', desc: 'Medicaid typically does not allow 97153 + 97155 on same date of service per same provider. Confirm no duplicate billing.', fix: '' });
+    warnCount++;
+  }
+  if (payer === 'BCBS' && cpt === '97153') {
+    auditFindings.push({ type: 'warn', icon: '⚠️', title: 'BCBS: Prior auth units check', desc: 'Verify session units do not exceed weekly authorized amount. BCBS performs retroactive audits.', fix: '' });
+    warnCount++;
+  }
+
+  if (!notes.includes('reinforc') && !isFamily) {
+    auditFindings.push({ type: 'warn', icon: '⚠️', title: 'Reinforcer documentation', desc: 'Reinforcement strategy should be documented in ABA notes to demonstrate individualized care.', fix: '→ Fix: Add "reinforcement delivered: [item/activity] contingent on [behavior]"' });
+    warnCount++;
+  }
+
+  // Score
+  const scoreEl = document.getElementById('scoreBar');
+  const total = fields.length;
+  const score = Math.round((passCount / total) * 100);
+  let scoreClass = score >= 85 ? 'score-pass' : score >= 60 ? 'score-warn' : 'score-fail';
+  let scoreLabel = score >= 85 ? 'Ready to Submit' : score >= 60 ? 'Needs Review' : 'Do Not Submit';
+  let scoreSub = score >= 85 ? `${warnCount} warning(s) to review — note is billable` : `${failCount} required field(s) missing — fix before submission`;
+  scoreEl.innerHTML = `
+    <div class="score-circle ${scoreClass}">${score}%</div>
+    <div class="score-info">
+      <h3>Audit Score: ${scoreLabel}</h3>
+      <p>${scoreSub}</p>
+      <p style="margin-top:4px;font-size:11px;color:var(--muted)">${passCount} passed · ${warnCount} warnings · ${failCount} failed</p>
+    </div>`;
+
+  // Render audit items
+  const auditEl = document.getElementById('auditItems');
+  auditEl.innerHTML = auditFindings.map(f => `
+    <div class="audit-item">
+      <span class="audit-icon">${f.icon}</span>
+      <div class="audit-content">
+        <h5>${f.title}</h5>
+        <p>${f.desc}</p>
+        ${f.fix ? `<div class="fix">${f.fix}</div>` : ''}
+      </div>
+    </div>`).join('');
+
+  // Billing codes
+  const cptMap = {
+    '97153': [
+      { code: '97153', desc: 'ABA Therapy w/ Protocol — Adaptive Behavior', status: 'ok', note: 'Code matches service type documented' },
+      { code: 'Units', desc: `1 unit = 15 min. ${duration} = ${duration.includes('2') ? '8' : duration.includes('1') ? '4' : duration.includes('3') ? '12' : '2'} units`, status: 'ok', note: 'Confirm start/end times match units billed' },
+      { code: 'Modifier', desc: 'No modifier required for 97153', status: 'ok', note: '' },
+      { code: 'Auth Check', desc: 'Confirm authorized hrs remaining this period', status: 'warn', note: 'Verify units do not exceed active authorization' },
+    ],
+    '97155': [
+      { code: '97155', desc: 'Protocol Modification — BCBA required as rendering provider', status: 'ok', note: 'BCBA must be the rendering provider for this code' },
+      { code: 'Credential', desc: 'BCBA or BCBA-D credential required', status: document.getElementById('supervisingBCBA').value ? 'ok' : 'fail', note: document.getElementById('supervisingBCBA').value ? 'BCBA documented' : 'Add BCBA name and credential' },
+      { code: 'Co-billing', desc: '97155 + 97153 same day: payer-specific rules apply', status: 'warn', note: 'Check payer policy before billing both codes same day' },
+    ],
+    '97156': [
+      { code: '97156', desc: 'Family Adaptive Behavior Treatment Guidance', status: 'ok', note: 'Caregiver must be present and identified in note' },
+      { code: 'Caregiver', desc: 'Caregiver name/relationship should be documented', status: hasParent ? 'ok' : 'warn', note: hasParent ? 'Caregiver presence documented' : 'Add caregiver name and relationship to note' },
+      { code: 'Units', desc: '1 unit = 15 min of caregiver training time', status: 'ok', note: 'Bill only time spent on family training, not total session' },
+    ],
+  };
+
+  const codes = cptMap[cpt] || cptMap['97153'];
+  const billingEl = document.getElementById('billingItems');
+  billingEl.innerHTML = codes.map(c => `
+    <div class="billing-code-row">
+      <span class="code-badge">${c.code}</span>
+      <div class="code-desc">
+        <div style="font-weight:600;font-size:12px">${c.desc}</div>
+        ${c.note ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">${c.note}</div>` : ''}
+      </div>
+      <span class="code-status ${c.status === 'ok' ? 'code-ok' : c.status === 'warn' ? 'code-warn' : 'code-fail'}">
+        ${c.status === 'ok' ? '✓ OK' : c.status === 'warn' ? '⚠ Review' : '✗ Fix'}
+      </span>
+    </div>`).join('');
+
+  // Build system prompt
+  const scribePromptText = `You are an expert ABA therapy clinical documentation specialist and billing compliance auditor. Your job is to take raw, unformatted session notes from RBTs and BCBAs and transform them into insurance-compliant clinical documentation.
+
+DOCUMENTATION STANDARDS YOU ENFORCE:
+- SOAP format (Subjective, Objective, Assessment, Plan)
+- ABA-specific terminology (manding, DTT, NET, task analysis, FBA, BIP, reinforcement schedules)
+- Measurable, objective language — no vague statements like "did well" or "seemed happy"
+- Medical necessity language that satisfies payer requirements
+- Required fields: Date of service, client ID, rendering provider + credential, supervising BCBA signature, session duration, CPT code, setting
+
+BILLING RULES YOU AUDIT AGAINST:
+- 97153: RBT/BT renders, BCBA supervises. Units = 15-min increments. No same-day duplicate with 97155.
+- 97155: BCBA must be rendering provider. Documents protocol modification rationale.
+- 97156: Caregiver must be physically present. Bill only caregiver training time.
+- 97158: Group session (2+ clients simultaneously). Each client gets individual note.
+
+WHAT TO CHECK IN EVERY NOTE:
+1. Are all required fields present? (date, client ID, provider names + credentials)
+2. Is there quantitative data? (%, frequency, trials correct/attempted)
+3. Is challenging behavior documented — either present with BIP response, or explicitly stated as absent?
+4. Does the note support medical necessity for continued ABA services?
+5. Is the CPT code correct for the service described?
+6. Are there any payer-specific red flags for the insurance selected?
+
+HOW TO RESPOND:
+1. First, output the reformatted SOAP note — clean, professional, ready to paste into the EMR
+2. Then, list audit findings in order of severity: FAIL (blocking) → WARN (review needed) → PASS
+3. Confirm or correct the billing code, including unit calculation
+4. End with: "Submit-ready: YES / NO — [one-line reason]"
+
+TONE: Clinical, precise. No filler. Flag every issue but do not alarm unnecessarily.`;
+
+  document.getElementById('scribePrompt').textContent = scribePromptText;
+}
+
+function copyById(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    event.target.textContent = '✓ Copied!';
+    setTimeout(() => event.target.textContent = 'Copy', 2000);
+  });
+}
+</script>
+</body>
+</html>

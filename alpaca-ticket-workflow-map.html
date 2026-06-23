@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpaca Health — AI Support Ticket Workflow</title>
+<style>
+  :root {
+    --alpaca-teal: #2D9B8A;
+    --alpaca-green: #4CAF82;
+    --alpaca-light: #E8F5F2;
+    --alpaca-dark: #1A3C34;
+    --human-blue: #2563EB;
+    --human-light: #EFF6FF;
+    --warn-amber: #D97706;
+    --warn-light: #FFFBEB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F8FAFB;
+    color: var(--gray-900);
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  header {
+    background: var(--alpaca-dark);
+    color: white;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  header .logo {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  header .logo span { color: var(--alpaca-green); }
+
+  header .subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 24px;
+    padding: 16px 40px;
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--gray-700);
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .canvas {
+    padding: 40px;
+    overflow-x: auto;
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* NODES */
+  .node {
+    width: 100%;
+    border-radius: 10px;
+    padding: 18px 24px;
+    position: relative;
+    cursor: default;
+    transition: box-shadow 0.15s;
+  }
+
+  .node:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+
+  .node .node-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+
+  .node .node-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .node .node-detail {
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.85;
+  }
+
+  .node .node-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.3);
+    color: inherit;
+  }
+
+  /* Node color schemes */
+  .node-trigger {
+    background: var(--alpaca-dark);
+    color: white;
+  }
+
+  .node-ai {
+    background: var(--alpaca-light);
+    color: var(--alpaca-dark);
+    border: 2px solid var(--alpaca-teal);
+  }
+
+  .node-ai .chip { background: var(--alpaca-teal); color: white; }
+
+  .node-decision {
+    background: var(--warn-light);
+    color: #78350F;
+    border: 2px solid var(--warn-amber);
+    border-radius: 10px;
+  }
+
+  .node-decision .chip { background: var(--warn-amber); color: white; }
+
+  .node-human {
+    background: var(--human-light);
+    color: #1E3A8A;
+    border: 2px solid var(--human-blue);
+  }
+
+  .node-human .chip { background: var(--human-blue); color: white; }
+
+  .node-success {
+    background: #F0FDF4;
+    color: #14532D;
+    border: 2px solid #16A34A;
+  }
+
+  .node-success .chip { background: #16A34A; color: white; }
+
+  .node-escalate {
+    background: #FFF1F2;
+    color: #881337;
+    border: 2px solid #E11D48;
+  }
+
+  .node-escalate .chip { background: #E11D48; color: white; }
+
+  /* CONNECTORS */
+  .connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    height: 52px;
+  }
+
+  .connector .line {
+    width: 2px;
+    flex: 1;
+    background: var(--gray-400);
+  }
+
+  .connector .arrow {
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 9px solid var(--gray-400);
+  }
+
+  .connector .label {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-700);
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+
+  /* SPLIT for decision branches */
+  .split-container {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    position: relative;
+  }
+
+  .split-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    height: 2px;
+    background: var(--gray-400);
+  }
+
+  .split-branch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .split-connector-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 40px;
+  }
+
+  .split-connector-top .line {
+    width: 2px;
+    flex: 1;
+    background: var(--gray-400);
+  }
+
+  .split-connector-top .label {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-bottom: 4px;
+  }
+
+  .label-yes { background: #DCFCE7; color: #14532D; }
+  .label-no { background: #FEE2E2; color: #7F1D1D; }
+  .label-escalate { background: #FEE2E2; color: #7F1D1D; }
+  .label-auto { background: #DCFCE7; color: #14532D; }
+
+  .icon {
+    font-size: 22px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .time-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.1);
+    margin-top: 8px;
+  }
+
+  /* INFO BOXES */
+  .info-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
+    margin-top: 40px;
+  }
+
+  .info-box {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .info-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-700);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .info-box ul {
+    list-style: none;
+    font-size: 13px;
+    color: var(--gray-700);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .info-box ul li::before {
+    content: '→ ';
+    color: var(--alpaca-teal);
+    font-weight: 700;
+  }
+
+  .reconnect {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--gray-400);
+    font-style: italic;
+  }
+
+  .reconnect-line {
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+    border-top: 2px dashed var(--gray-200);
+  }
+
+  /* SLA badges */
+  .sla { display: flex; gap: 12px; margin-top: 32px; justify-content: center; }
+  .sla-badge {
+    text-align: center;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 12px 20px;
+  }
+  .sla-badge .val { font-size: 22px; font-weight: 800; color: var(--alpaca-teal); }
+  .sla-badge .lbl { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+  @media (max-width: 640px) {
+    .canvas { padding: 20px 16px; }
+    header { padding: 16px 20px; }
+    .legend { padding: 12px 16px; gap: 12px; }
+    .info-row { grid-template-columns: 1fr; }
+    .sla { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">🦙 Alpaca <span>Copilot</span></div>
+    <div class="subtitle">AI-First Support Ticket Workflow — Provider Success</div>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#1A3C34"></div> Trigger / Entry</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2D9B8A"></div> AI Action</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#D97706"></div> Decision Gate</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2563EB"></div> Human Handoff</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#16A34A"></div> Resolution</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#E11D48"></div> Escalation</div>
+</div>
+
+<div class="canvas">
+<div class="flow">
+
+  <!-- STEP 1: TRIGGER -->
+  <div class="node node-trigger">
+    <div class="node-badge">Step 1 — Intake</div>
+    <span class="icon">📥</span>
+    <div class="node-title">Provider Submits Support Ticket</div>
+    <div class="node-detail">Provider contacts Alpaca via any channel. All channels funnel into a unified queue.</div>
+    <div class="node-chips">
+      <span class="chip">📧 Email</span>
+      <span class="chip">💬 In-App Chat</span>
+      <span class="chip">📝 Web Form</span>
+      <span class="chip">📞 Phone → Transcribed</span>
+    </div>
+    <div class="time-tag">⚡ T+0 seconds</div>
+  </div>
+
+  <div class="connector">
+    <div class="line"></div>
+    <div class="arrow"></div>
+  </div>
+
+  <!-- STEP 2: AI TRIAGE -->
+  <div class="node node-ai">
+    <div class="node-badge">Step 2 — AI Triage</div>
+    <span class="icon">🤖</span>
+    <div class="node-title">Alpaca Copilot Classifies the Ticket</div>
+    <div class="node-detail">AI reads the ticket and simultaneously: (1) classifies the topic, (2) assesses urgency, (3) checks if the answer exists in the Knowledge Base, and (4) generates a confidence score.</div>
+    <div class="node-chips">
+      <span class="chip">Billing / Denials</span>
+      <span class="chip">Authorizations</span>
+      <span class="chip">Scheduling</span>
+      <span class="chip">Hiring</span>
+      <span class="chip">Platform / Tech</span>
+      <span class="chip">Compliance</span>
+      <span class="chip">Onboarding</span>
+      <span class="chip">Payouts</span>
+    </div>
+    <div class="time-tag">⚡ T+3 seconds</div>
+  </div>
+
+  <div class="connector">
+    <div class="line"></div>
+    <div class="arrow"></div>
+  </div>
+
+  <!-- STEP 3: ESCALATION CHECK -->
+  <div class="node node-decision">
+    <div class="node-badge">Step 3 — Escalation Gate</div>
+    <span class="icon">🚨</span>
+    <div class="node-title">Is This an Escalation Trigger?</div>
+    <div class="node-detail">AI checks against hard escalation rules before attempting any auto-response. Any match bypasses AI response entirely and routes immediately to a human.</div>
+    <div class="node-chips">
+      <span class="chip">Missed payout</span>
+      <span class="chip">HIPAA breach</span>
+      <span class="chip">Clawback / audit</span>
+      <span class="chip">Client complaint</span>
+      <span class="chip">Billing irregularity</span>
+      <span class="chip">Provider distress signal</span>
+    </div>
+  </div>
+
+  <!-- SPLIT: Escalation Y/N -->
+  <div class="split-container" style="margin-top: 0; padding-top: 16px;">
+
+    <!-- LEFT BRANCH: ESCALATION -->
+    <div class="split-branch">
+      <div class="split-connector-top">
+        <span class="label label-escalate">YES — Escalation</span>
+        <div class="line"></div>
+      </div>
+      <div class="node node-escalate" style="width:100%">
+        <div class="node-badge">Immediate Escalation</div>
+        <span class="icon">🔴</span>
+        <div class="node-title">Route to Clinic Success Lead</div>
+        <div class="node-detail">AI sends provider an immediate acknowledgment with a target response time. Ticket is flagged P1 in the human queue. CSL receives SMS + email alert.</div>
+        <div class="node-chips">
+          <span class="chip">P1 Priority</span>
+          <span class="chip">CSL notified via SMS</span>
+          <span class="chip">&lt;2 hr SLA</span>
+        </div>
+        <div class="time-tag">⚡ T+30 seconds</div>
+      </div>
+    </div>
+
+    <!-- RIGHT BRANCH: NO ESCALATION -->
+    <div class="split-branch">
+      <div class="split-connector-top">
+        <span class="label label-yes">NO — Continue to AI</span>
+        <div class="line"></div>
+      </div>
+      <div class="node node-decision" style="width:100%">
+        <div class="node-badge">Step 4 — Confidence Gate</div>
+        <span class="icon">📊</span>
+        <div class="node-title">Confidence Score ≥ 85%?</div>
+        <div class="node-detail">AI evaluates whether it can answer accurately from the Knowledge Base. Score based on: KB match strength, question specificity, topic category.</div>
+        <div class="node-chips">
+          <span class="chip">≥85% → Auto-resolve</span>
+          <span class="chip">&lt;85% → Human queue</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="connector" style="height: 16px;">
+    <div class="line"></div>
+  </div>
+
+  <!-- SECOND SPLIT: High vs Low Confidence -->
+  <div class="split-container">
+
+    <!-- LEFT: HIGH CONFIDENCE → AUTO-RESPONSE -->
+    <div class="split-branch">
+      <div class="split-connector-top">
+        <span class="label label-auto">≥85% Confident</span>
+        <div class="line"></div>
+      </div>
+      <div class="node node-ai" style="width:100%">
+        <div class="node-badge">Step 5A — Auto-Response</div>
+        <span class="icon">✉️</span>
+        <div class="node-title">Alpaca Copilot Responds</div>
+        <div class="node-detail">AI sends a structured answer with: direct answer, step-by-step instructions if needed, relevant KB links, and a "Did this help?" prompt.</div>
+        <div class="node-chips">
+          <span class="chip">KB-grounded</span>
+          <span class="chip">Personalized to provider</span>
+          <span class="chip">Follow-up CTA</span>
+        </div>
+        <div class="time-tag">⚡ T+45 seconds</div>
+      </div>
+      <div class="split-connector-top" style="height:32px">
+        <div class="line"></div>
+      </div>
+      <div class="node node-decision" style="width:100%">
+        <div class="node-badge">Step 6A — Feedback Gate</div>
+        <span class="icon">👍</span>
+        <div class="node-title">Provider Satisfied?</div>
+        <div class="node-detail">Provider marks the response helpful or signals they need more help. If no response within 24 hours, ticket is auto-closed and flagged for KB quality review.</div>
+      </div>
+      <div style="width:100%; display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+        <div>
+          <div class="split-connector-top" style="height:28px"><div class="line"></div></div>
+          <div class="node node-success" style="width:100%; padding:14px 16px;">
+            <div class="node-badge" style="font-size:9px">Resolved</div>
+            <span class="icon" style="font-size:18px">✅</span>
+            <div class="node-title" style="font-size:14px">Ticket Closed</div>
+            <div class="node-detail" style="font-size:12px">Answer logged to KB. Confidence model updated.</div>
+          </div>
+        </div>
+        <div>
+          <div class="split-connector-top" style="height:28px"><div class="line" style="border-left: 2px dashed #9CA3AF; width:0; margin:0 auto;"></div></div>
+          <div class="node node-human" style="width:100%; padding:14px 16px;">
+            <div class="node-badge" style="font-size:9px">Needs more help</div>
+            <span class="icon" style="font-size:18px">👤</span>
+            <div class="node-title" style="font-size:14px">Escalate to Human</div>
+            <div class="node-detail" style="font-size:12px">Full context passed to CSL with AI summary.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LOW CONFIDENCE → HUMAN -->
+    <div class="split-branch">
+      <div class="split-connector-top">
+        <span class="label label-no">&lt;85% Confident</span>
+        <div class="line"></div>
+      </div>
+      <div class="node node-ai" style="width:100%">
+        <div class="node-badge">Step 5B — Soft Acknowledge</div>
+        <span class="icon">🤝</span>
+        <div class="node-title">AI Acknowledges + Queues</div>
+        <div class="node-detail">AI sends a warm holding message: "Great question — I'm connecting you with your Clinic Success Lead. Expected response: [SLA]." AI also attempts a partial answer with a caveat.</div>
+        <div class="node-chips">
+          <span class="chip">Acknowledgment sent</span>
+          <span class="chip">Context packaged</span>
+          <span class="chip">SLA stated</span>
+        </div>
+        <div class="time-tag">⚡ T+30 seconds</div>
+      </div>
+      <div class="split-connector-top" style="height:32px"><div class="line"></div></div>
+      <div class="node node-human" style="width:100%">
+        <div class="node-badge">Step 6B — Human Review</div>
+        <span class="icon">👤</span>
+        <div class="node-title">Clinic Success Lead Takes Over</div>
+        <div class="node-detail">CSL receives a pre-packaged brief: ticket text, AI classification, confidence score, provider profile (tenure, current clients, open auth status), and any similar past tickets. CSL adds their answer directly.</div>
+        <div class="node-chips">
+          <span class="chip">P2: &lt;4 hr SLA</span>
+          <span class="chip">P3: &lt;24 hr SLA</span>
+        </div>
+      </div>
+      <div class="split-connector-top" style="height:32px"><div class="line"></div></div>
+      <div class="node node-success" style="width:100%">
+        <div class="node-badge">Step 7B — Resolution + KB Update</div>
+        <span class="icon">📚</span>
+        <div class="node-title">Human Resolves + KB Updated</div>
+        <div class="node-detail">After resolution, the CSL's answer is reviewed for KB contribution. Frequently asked questions that humans are resolving → flagged to create new KB articles or improve AI training data.</div>
+        <div class="node-chips">
+          <span class="chip">KB enriched</span>
+          <span class="chip">AI model feedback loop</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SLA SUMMARY -->
+  <div class="sla">
+    <div class="sla-badge">
+      <div class="val">&lt;45s</div>
+      <div class="lbl">AI auto-response</div>
+    </div>
+    <div class="sla-badge">
+      <div class="val">&lt;2 hr</div>
+      <div class="lbl">P1 escalation</div>
+    </div>
+    <div class="sla-badge">
+      <div class="val">&lt;4 hr</div>
+      <div class="lbl">P2 human response</div>
+    </div>
+    <div class="sla-badge">
+      <div class="val">&lt;24 hr</div>
+      <div class="lbl">P3 standard queue</div>
+    </div>
+    <div class="sla-badge">
+      <div class="val">~70%</div>
+      <div class="lbl">Target AI resolution rate</div>
+    </div>
+  </div>
+
+  <!-- INFO BOXES -->
+  <div class="info-row">
+    <div class="info-box">
+      <h4>🤖 AI Handles (High Volume)</h4>
+      <ul>
+        <li>Authorization process & timelines</li>
+        <li>CPT code questions</li>
+        <li>Claim denial explanations</li>
+        <li>RBT supervision ratio rules</li>
+        <li>Platform how-to questions</li>
+        <li>Hiring & onboarding checklists</li>
+        <li>Payout schedule questions</li>
+        <li>Documentation requirements</li>
+      </ul>
+    </div>
+    <div class="info-box">
+      <h4>👤 Human Handles (Complex)</h4>
+      <ul>
+        <li>Payer-specific edge cases</li>
+        <li>Disputed or missed payouts</li>
+        <li>Multi-step auth appeals</li>
+        <li>New client onboarding setup</li>
+        <li>Contract or rate questions</li>
+        <li>Provider growth strategy</li>
+        <li>Platform bugs / data issues</li>
+        <li>Retention / relationship calls</li>
+      </ul>
+    </div>
+    <div class="info-box">
+      <h4>🔴 Always Escalated (P1)</h4>
+      <ul>
+        <li>Missed or late payout</li>
+        <li>HIPAA breach or PHI exposure</li>
+        <li>Insurance clawback / audit</li>
+        <li>Client / family complaint</li>
+        <li>Suspected billing fraud</li>
+        <li>Provider expressing burnout</li>
+        <li>Platform blocking care delivery</li>
+        <li>Regulatory inquiry received</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:32px; font-size:12px; color:#9CA3AF;">
+    Alpaca Health Provider Success · AI Workflow Design by Perla Trejo · v1.0
+  </div>
+
+</div>
+</div>
+
+</body>
+</html>
